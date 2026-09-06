@@ -13,17 +13,19 @@ CODIV is a high-performance, ultra-premium digital solutions platform built with
 
 ## ✨ Features
 
-- **🖤 Editorial Noir Design System**: Precision dark typography, fluid micro-animations, glassmorphism, responsive grid architecture, and customized cursor physics.
-- **🌐 3D Interactive WebGL Background**: Immersive particle & geometry effects powered by Three.js.
-- **📦 Complete Order Management**:
+- **🖤 Editorial Noir Design System**: Precision dark typography, fluid micro-animations, glassmorphism, responsive grid architecture, and standard native OS pointer visibility.
+- **🌐 3D Interactive WebGL Engine**: Floating glass slabs and real-time Three.js canvas rendering across both hero and order tracker views.
+- **📦 Complete Order Lifecycle & Security**:
   - Full Order ID display with 1-click clipboard copy (`📋 Copy ID`) and compact/full toggle options.
   - Multi-tier package configuration with real-time quote generation and coupon discount engine.
-  - Real-time status pipeline (Order Received → Designing → Developing → Completed).
+  - 4-Stage visual status pipeline with live synchronization across homepage and dedicated order view.
+  - Secure order cancellation and token rejection handling with audit logging (`cancelReason`, `cancelledBy`, `cancelledAt`), banking auto-reversal guidance, and instant WhatsApp support routing.
 - **💳 Token & UPI Payment Integration**:
   - Dual-tier token deposit flow (₹99 Standard / ₹199 Priority queue locks).
-  - Dynamic QR code generator and 1-tap deep links for Google Pay, PhonePe, and Paytm.
-- **👑 Admin Management Console (`admin.html`)**:
-  - Live orders control board with status updater, budget editor, preview URL dispatcher, and token verifier.
+  - High-performance, client-side zero-latency QR code generation for Google Pay, PhonePe, Paytm, and all UPI applications.
+- **👑 Admin Command Center (`admin.html`)**:
+  - Live orders control board with status updater, budget editor, preview URL dispatcher, and token confirmation/rejection modals.
+  - Cancelled order restoration (`↺ Reopen Order`), audit reason logging, and filtered order telemetry.
   - Role-based admin access control, review moderation, and site metrics publisher.
 - **📈 Live Analytics & Activity Stream (`analytics.html`)**:
   - Visual metrics, revenue charts, live project activity stream, and verified testimonial cards.
@@ -35,6 +37,12 @@ CODIV is a high-performance, ultra-premium digital solutions platform built with
 ## 🗂️ Project Structure
 
 ```text
+├── css/
+│   └── frsion.css          # Modular CODIV Design System & tokens
+├── js/
+│   ├── app.js              # Core application logic, order tracking & UPI payments
+│   ├── scene3d.js          # Three.js 3D WebGL scenes & render loops
+│   └── qrcode.min.js       # Client-side QR generation engine
 ├── index.html              # Main customer portal (SPA homepage, ordering, tracker, reviews)
 ├── admin.html              # Administrator console & control panel
 ├── analytics.html          # Public / admin analytics dashboard & metrics
@@ -43,7 +51,9 @@ CODIV is a high-performance, ultra-premium digital solutions platform built with
 ├── documentation.html      # Platform documentation & user guide
 ├── faq.html                # Frequently asked questions & help center
 ├── INTEGRATION-GUIDE.html  # Developer API & Firebase integration guide
-├── styles.css              # Shared editorial design system & utility tokens
+├── logo-bw.svg             # Official CODIV monochrome vector logo
+├── logo-white.svg          # Official CODIV light vector logo
+├── favicon.svg             # High-res vector favicon
 ├── sitemap.xml             # Search engine sitemap
 ├── robots.txt              # Search engine crawler policies
 ├── LICENSE                 # MIT Open Source License
@@ -56,8 +66,8 @@ CODIV is a high-performance, ultra-premium digital solutions platform built with
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/your-username/codiv-web.git
-   cd codiv-web
+   git clone https://github.com/webforge-website-seller/Site.git
+   cd Site
    ```
 
 2. **Run locally**:

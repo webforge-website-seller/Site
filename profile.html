@@ -3,145 +3,333 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Codiv — Account & Settings</title>
-    <meta name="description" content="Manage your Codiv account, profile, security, and preferences.">
-    <link rel="stylesheet" href="styles.css">
-    <!-- Favicon & Search Engine Icons -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Account & Settings — CODIV OS</title>
+    <meta name="description" content="Manage your CODIV account, profile information, security credentials, and project preferences.">
+    <link rel="stylesheet" href="css/frsion.css">
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/svg+xml" href="logo-bw.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#08080a">
+    <meta name="theme-color" content="#f4f1ea">
+
     <style>
-        /* ── PROFILE-SPECIFIC ── */
-        #authOverlay {
-            position: fixed; inset: 0; background: var(--bg-primary); z-index: 10000;
-            display: flex; align-items: center; justify-content: center; flex-direction: column; gap: var(--space-lg);
-            text-align: center; padding: var(--space-xl);
-        }
-        #authOverlay .lock {
-            width: 56px; height: 56px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-            font-size: 1.3rem; color: var(--accent);
+        /* Profile Dedicated Luxury Overrides */
+        .profile-hero-slab {
+            padding: calc(var(--nav-height) + 36px) 0 24px;
+            position: relative;
         }
 
         .profile-wrapper {
-            max-width: 1200px; margin: calc(var(--nav-height) + var(--space-4xl)) auto var(--space-5xl);
-            padding: 0 var(--space-lg);
-            display: grid; grid-template-columns: 280px 1fr; gap: var(--space-3xl);
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 28px;
+            margin-bottom: 60px;
             align-items: start;
         }
 
+        @media (max-width: 900px) {
+            .profile-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .settings-sidebar {
-            border: 1px solid var(--border);
-            position: sticky; top: calc(var(--nav-height) + var(--space-xl));
+            background: rgba(255, 255, 255, 0.76);
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 28px 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 1);
         }
+
         .user-mini-profile {
-            text-align: center; padding: var(--space-2xl);
-            border-bottom: 1px solid var(--border);
+            text-align: center;
+            padding-bottom: 22px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            margin-bottom: 18px;
         }
-        .avatar {
-            width: 80px; height: 80px; margin: 0 auto var(--space-lg);
-            background: var(--bg-tertiary); border: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: center;
-            font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--text-primary);
+
+        .avatar-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--violet-primary), #9061f9);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+            margin-bottom: 12px;
+            text-transform: uppercase;
         }
-        .user-mini-profile h3 { color: var(--text-primary); font-size: 1.05rem; margin-bottom: 0.2rem; }
-        .user-mini-profile p { color: var(--text-muted); font-size: 0.82rem; word-break: break-all; }
+
         .role-badge {
-            display: inline-block; padding: 0.25rem 0.7rem; font-size: 0.68rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.1em; margin-top: var(--space-md);
+            display: inline-block;
             font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            margin-top: 6px;
         }
-        .badge-admin { background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(234,179,8,0.3); }
-        .badge-user { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
 
-        .settings-nav { display: flex; flex-direction: column; padding: var(--space-md); }
-        .settings-nav button {
-            background: none; border: none; color: var(--text-muted); padding: 0.9rem 1rem;
-            text-align: left; font-size: 0.85rem; font-weight: 500; cursor: pointer;
-            transition: all var(--duration-fast); font-family: var(--font-body);
-            border-left: 1px solid transparent;
+        .badge-admin {
+            background: rgba(124, 58, 237, 0.12);
+            color: var(--violet-primary);
+            border: 1px solid rgba(124, 58, 237, 0.3);
         }
-        .settings-nav button:hover { color: var(--text-primary); background: var(--bg-secondary); }
-        .settings-nav button.active { color: var(--text-primary); border-left-color: var(--accent); background: var(--bg-secondary); }
-        .settings-nav button.danger-nav { color: var(--danger); }
-        .settings-nav button.danger-nav:hover, .settings-nav button.danger-nav.active { background: var(--danger-soft); }
 
-        .settings-content {
-            border: 1px solid var(--border); padding: var(--space-3xl);
-            min-width: 0;
+        .badge-user {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.25);
         }
-        .settings-section { display: none; }
-        .settings-section.active { display: block; animation: noir-fadeIn 0.35s var(--ease-out); }
-        .section-header { margin-bottom: var(--space-2xl); padding-bottom: var(--space-xl); border-bottom: 1px solid var(--border); }
-        .section-header h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
-        .section-header p { color: var(--text-secondary); font-size: 0.9rem; }
 
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); margin-bottom: var(--space-xl); }
-        .form-grid.full { grid-column: 1 / -1; }
+        .settings-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--duration-fast);
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .settings-nav-item:hover {
+            background: rgba(124, 58, 237, 0.06);
+            color: var(--text-primary);
+            transform: translateX(2px);
+        }
+
+        .settings-nav-item.active {
+            background: rgba(124, 58, 237, 0.12);
+            color: var(--violet-primary);
+            font-weight: 700;
+        }
+
+        .settings-panel {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 36px 40px;
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+
+        @media (max-width: 600px) {
+            .settings-panel {
+                padding: 24px 20px;
+            }
+        }
+
+        .settings-section {
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 680px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all var(--duration-fast);
+        }
+
+        .form-input:focus {
+            border-color: var(--violet-primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+            background: #ffffff;
+        }
+
+        .readonly-box {
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            background: rgba(244, 241, 234, 0.7);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
         .toggle-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: var(--space-lg); border: 1px solid var(--border); margin-bottom: var(--space-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            gap: 16px;
         }
-        .toggle-info h4 { color: var(--text-primary); font-size: 0.95rem; margin-bottom: 0.2rem; }
-        .toggle-info p { color: var(--text-secondary); font-size: 0.82rem; line-height: 1.5; }
 
-        .switch { position: relative; display: inline-block; width: 46px; height: 24px; flex-shrink: 0; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-tertiary); transition: .3s; border: 1px solid var(--border); }
-        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: var(--text-muted); transition: .3s; }
-        input:checked + .slider { background: var(--accent-soft); border-color: var(--accent); }
-        input:checked + .slider:before { transform: translateX(22px); background: var(--accent); }
+        .toggle-info h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .toggle-info p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.16);
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--violet-primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
 
         .status-msg {
-            padding: var(--space-md); margin-bottom: var(--space-lg); display: none;
-            font-weight: 500; font-size: 0.85rem; border-left: 2px solid;
-        }
-        .status-msg.success { background: var(--success-soft); color: var(--success); border-color: var(--success); display: block; }
-        .status-msg.error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); display: block; }
-
-        .readonly-val {
-            padding: 14px 16px; background: var(--bg-secondary); border: 1px solid var(--border);
-            color: var(--text-secondary); font-size: 0.9rem;
-            font-family: var(--font-mono); word-break: break-all;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            margin-bottom: 18px;
+            display: none;
         }
 
-        @media (max-width: 900px) {
-            .profile-wrapper { grid-template-columns: 1fr; margin-top: calc(var(--nav-height) + var(--space-2xl)); }
-            .settings-sidebar { position: static; }
-            .form-grid { grid-template-columns: 1fr; }
-            .settings-content { padding: var(--space-xl); }
+        .status-msg.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            display: block;
+        }
+
+        .status-msg.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: block;
+        }
+
+        .stat-card-glass {
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            transition: transform var(--duration-fast);
+        }
+
+        .stat-card-glass:hover {
+            transform: translateY(-2px);
+            border-color: rgba(124, 58, 237, 0.3);
         }
     </style>
 </head>
 <body>
 
-    <div class="cursor-dot" id="cursorDot"></div>
-    <div class="cursor-ring" id="cursorRing"><span class="cursor-text" id="cursorText"></span></div>
 
-    <div id="authOverlay">
-        <div class="lock">🔒</div>
-        <h2 class="t-title" style="font-size:1.6rem;">Authentication Required</h2>
-        <p style="color:var(--text-secondary); margin-bottom:var(--space-md);">Please log in to access your profile settings.</p>
-        <a href="index.html" class="btn btn-primary">Return to Home to Login</a>
-    </div>
-
+    <!-- Top Fixed Control Center -->
     <nav class="nav-editorial" id="mainNav">
         <div class="nav-inner">
-            <a class="nav-logo" href="index.html">CODIV</a>
-            <ul class="nav-links">
+            <a href="index.html" class="nav-logo">
+                <img src="logo-bw.svg" alt="CODIV Logo" class="nav-logo-icon" width="28" height="28">
+                <span>CODIV</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
                 <li><a class="nav-link" href="index.html">Home</a></li>
+                <li><a class="nav-link" href="index.html#categories">Categories</a></li>
+                <li><a class="nav-link" href="index.html#order">Order</a></li>
+                <li><a class="nav-link" href="index.html#tracker">Track</a></li>
                 <li><a class="nav-link" href="portfolio.html">Portfolio</a></li>
                 <li><a class="nav-link" href="faq.html">FAQ</a></li>
-                <li><a class="nav-link" href="documentation.html">Docs</a></li>
             </ul>
-            <div class="nav-auth">
-                <a class="nav-link active" href="profile.html">Profile</a>
-                <button class="btn btn-danger btn-sm" onclick="logoutUser()">Log Out</button>
+            <div class="nav-auth" id="navAuthSection">
+                <button id="adminBtn" class="btn btn-warning btn-sm" style="display:none; margin-right:8px;" onclick="window.location.href='admin.html'">Admin Console</button>
+                <a href="index.html#order" id="orderNavBtn" class="btn btn-dark-pill btn-sm">Order Now</a>
+                <div id="userInfo" class="hidden" style="display:none; align-items:center; gap:12px;">
+                    <a href="profile.html" class="nav-link active" style="font-weight:600;"><span class="user-email" id="userEmail"></span></a>
+                    <button class="btn btn-danger btn-sm" onclick="auth.signOut().then(() => location.reload())">Logout</button>
+                </div>
             </div>
             <button class="hamburger-noir" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
                 <span></span><span></span><span></span>
@@ -149,252 +337,464 @@
         </div>
     </nav>
 
-    <div class="mobile-menu-noir" id="mobileMenu">
-        <a class="mobile-nav-item" href="index.html"><span class="mobile-nav-num">01</span> Home</a>
-        <a class="mobile-nav-item" href="portfolio.html"><span class="mobile-nav-num">02</span> Portfolio</a>
-        <a class="mobile-nav-item" href="faq.html"><span class="mobile-nav-num">03</span> FAQ</a>
-        <a class="mobile-nav-item" href="documentation.html"><span class="mobile-nav-num">04</span> Docs</a>
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu-drawer" id="mobileMenu" onclick="closeMobileMenu()">
+        <a href="index.html" onclick="closeMobileMenu()">Home</a>
+        <a href="index.html#categories" onclick="closeMobileMenu()">Solutions</a>
+        <a href="index.html#order" onclick="closeMobileMenu()">Order</a>
+        <a href="index.html#tracker" onclick="closeMobileMenu()">Track</a>
+        <a href="portfolio.html" onclick="closeMobileMenu()">Portfolio</a>
+        <a href="faq.html" onclick="closeMobileMenu()">FAQ</a>
+        <a href="profile.html" onclick="closeMobileMenu()">Account</a>
+        <a href="documentation.html" onclick="closeMobileMenu()">Docs</a>
     </div>
 
-    <div class="profile-wrapper">
-        <aside class="settings-sidebar">
-            <div class="user-mini-profile">
-                <div class="avatar" id="avatarInitials">U</div>
-                <h3 id="sidebarName">Loading...</h3>
-                <p id="sidebarEmail">...</p>
-                <div id="roleBadge" class="role-badge badge-user">User</div>
+    <!-- Hero Header -->
+    <header class="profile-hero-slab">
+        <div class="container">
+            <div class="section-num" style="margin-bottom:6px;">03 // DIGITAL CLIENT IDENTITY</div>
+            <h1 class="t-display" style="font-size:2.6rem;">Account &amp; Settings</h1>
+            <p class="t-subtitle" style="max-width:600px; margin-bottom:0;">
+                Configure your digital identity, production preferences, security credentials, and active project telemetry.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="section" style="padding-top:16px;">
+        <div class="container">
+
+            <!-- Auth Lock Screen Overlay (if not logged in) -->
+            <div id="authOverlay" style="display:none; text-align:center; padding:40px 20px;">
+                <div class="settings-panel" style="max-width:520px; margin:0 auto; text-align:center;">
+                    <div style="width:64px; height:64px; border-radius:50%; background:rgba(124,58,237,0.1); color:var(--violet-primary); display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px;">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h2 style="font-size:1.4rem; font-weight:700; margin-bottom:8px;">Authentication Required</h2>
+                    <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:24px; line-height:1.6;">
+                        Please sign in to access your client dashboard, manage project telemetry, and view your live staging environments.
+                    </p>
+                    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                        <button class="btn btn-violet" onclick="openLoginModal()">Sign In to Your Account</button>
+                        <a href="index.html" class="btn btn-outline">Return to Home</a>
+                    </div>
+                </div>
             </div>
-            <div class="settings-nav">
-                <button class="nav-tab active" data-target="overview">Account Overview</button>
-                <button class="nav-tab" data-target="edit-profile">Edit Profile</button>
-                <button class="nav-tab" data-target="security">Security</button>
-                <button class="nav-tab" data-target="notifications">Notifications</button>
-                <button class="nav-tab" data-target="preferences">Preferences</button>
-                <button class="nav-tab" data-target="billing">Billing Details</button>
-                <button class="nav-tab danger-nav" data-target="danger">Danger Zone</button>
+
+            <!-- Profile Dashboard (When Logged In) -->
+            <div class="profile-wrapper" id="mainContent" style="display:none;">
+
+                <!-- Sidebar Nav -->
+                <aside class="settings-sidebar">
+                    <div class="user-mini-profile">
+                        <div class="avatar-circle" id="userAvatar">U</div>
+                        <h3 id="sidebarName" style="font-size:1.15rem; font-weight:700; margin-bottom:2px;">Welcome</h3>
+                        <p id="sidebarEmail" style="font-size:0.8rem; color:var(--text-secondary); font-family:var(--font-mono); margin-bottom:6px; word-break:break-all;"></p>
+                        <span class="role-badge badge-user" id="userTierBadge">Verified Client</span>
+                    </div>
+
+                    <div class="settings-nav">
+                        <button class="settings-nav-item active" onclick="switchSection('overview', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            Overview
+                        </button>
+                        <button class="settings-nav-item" onclick="switchSection('edit-profile', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            Personal Details
+                        </button>
+                        <button class="settings-nav-item" onclick="switchSection('security', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            Security &amp; Pass
+                        </button>
+                        <button class="settings-nav-item" onclick="switchSection('notifications', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                            Notifications
+                        </button>
+                        <button class="settings-nav-item" onclick="switchSection('preferences', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            Preferences
+                        </button>
+                        <button class="settings-nav-item" onclick="switchSection('billing', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                            Billing &amp; Tax
+                        </button>
+                        <button class="settings-nav-item" style="color:#ef4444;" onclick="switchSection('danger-zone', this)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            Danger Zone
+                        </button>
+                    </div>
+
+                    <div style="margin-top:24px; padding-top:16px; border-top:1px solid rgba(0,0,0,0.06);">
+                        <button class="btn btn-outline btn-sm" style="width:100%;" onclick="logout()">Sign Out</button>
+                    </div>
+                </aside>
+
+                <!-- Dynamic Content Panels -->
+                <div class="settings-panel">
+
+                    <!-- 1. OVERVIEW -->
+                    <div id="overview" class="settings-section active">
+                        <h2 class="settings-section-title">Client Overview</h2>
+                        <p class="settings-section-desc">Summary of your account status, system credentials, and active project telemetry.</p>
+
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:28px;">
+                            <div class="stat-card-glass">
+                                <div class="t-label" style="margin-bottom:4px;">Account Status</div>
+                                <div style="font-size:1.15rem; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
+                                    <span style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                                    Active Client
+                                </div>
+                            </div>
+                            <div class="stat-card-glass">
+                                <div class="t-label" style="margin-bottom:4px;">Total Orders</div>
+                                <div id="dispOrders" style="font-size:1.15rem; font-weight:700; color:var(--violet-primary);">0 Recorded</div>
+                            </div>
+                            <div class="stat-card-glass">
+                                <div class="t-label" style="margin-bottom:4px;">Member Since</div>
+                                <div id="createdAt" style="font-size:1.15rem; font-weight:700; color:var(--text-primary); font-family:var(--font-mono);">—</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom:20px;">
+                            <label class="form-label" style="margin-bottom:6px;">Client UID Token (System Identifier)</label>
+                            <div class="readonly-box">
+                                <span id="dispUid" style="overflow:hidden; text-overflow:ellipsis;">—</span>
+                                <button class="btn btn-outline btn-sm" onclick="copyUid()" style="padding:4px 10px; font-size:0.75rem;">Copy</button>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div>
+                                <label class="form-label" style="margin-bottom:6px;">Client Display Name</label>
+                                <div class="readonly-box"><span id="dispName">—</span></div>
+                            </div>
+                            <div>
+                                <label class="form-label" style="margin-bottom:6px;">Primary Email</label>
+                                <div class="readonly-box"><span id="dispEmail">—</span></div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:12px; margin-top:24px; flex-wrap:wrap;">
+                            <a href="index.html#tracker" class="btn btn-violet btn-sm">Launch Live Order Tracker ↗</a>
+                            <a href="index.html#order" class="btn btn-outline btn-sm">Configure New Project +</a>
+                        </div>
+                    </div>
+
+                    <!-- 2. EDIT PROFILE -->
+                    <div id="edit-profile" class="settings-section">
+                        <h2 class="settings-section-title">Personal Information</h2>
+                        <p class="settings-section-desc">Update your personal and organizational profile for invoices and development correspondence.</p>
+                        
+                        <div id="profileMsg" class="status-msg"></div>
+
+                        <form id="profileForm" onsubmit="saveProfile(event)">
+                            <div class="form-grid">
+                                <div>
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" id="profName" class="form-input" placeholder="e.g. Johnathan Doe">
+                                </div>
+                                <div>
+                                    <label class="form-label">Phone / WhatsApp</label>
+                                    <input type="tel" id="profPhone" class="form-input" placeholder="+91 98765 43210">
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div>
+                                    <label class="form-label">Organization / Brand</label>
+                                    <input type="text" id="profCompany" class="form-input" placeholder="e.g. NeoKicks Studio">
+                                </div>
+                                <div>
+                                    <label class="form-label">Geographic Location</label>
+                                    <input type="text" id="profLocation" class="form-input" placeholder="e.g. Mumbai, India">
+                                </div>
+                            </div>
+                            <div style="margin-bottom:20px;">
+                                <label class="form-label">Project Scope / Bio</label>
+                                <textarea id="profBio" class="form-input" rows="3" placeholder="Briefly describe your company, platforms, or requirements..."></textarea>
+                            </div>
+                            <button type="submit" id="btnSaveProfile" class="btn btn-violet">Save Profile Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- 3. SECURITY -->
+                    <div id="security" class="settings-section">
+                        <h2 class="settings-section-title">Security &amp; Credentials</h2>
+                        <p class="settings-section-desc">Manage account passwords and configure enhanced 2-factor protection for project files.</p>
+                        
+                        <div id="securityMsg" class="status-msg"></div>
+
+                        <form id="passwordForm" onsubmit="changePassword(event)" style="margin-bottom:32px;">
+                            <div class="form-grid">
+                                <div>
+                                    <label class="form-label">New Password</label>
+                                    <input type="password" id="newPass" class="form-input" required minlength="6" placeholder="Min. 6 characters">
+                                </div>
+                                <div>
+                                    <label class="form-label">Confirm New Password</label>
+                                    <input type="password" id="confirmPass" class="form-input" required minlength="6" placeholder="Repeat new password">
+                                </div>
+                            </div>
+                            <button type="submit" id="btnChangePass" class="btn btn-violet">Update Account Password</button>
+                        </form>
+
+                        <div style="padding-top:20px; border-top:1px solid rgba(0,0,0,0.06);">
+                            <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:12px;">Two-Factor Authentication</h3>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <h4>Two-Factor Authentication (2FA)</h4>
+                                    <p>Require secondary confirmation prompt before downloading completed production code archives.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle2FA" onchange="savePreferences(event, 'security')">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. NOTIFICATIONS -->
+                    <div id="notifications" class="settings-section">
+                        <h2 class="settings-section-title">Notification Preferences</h2>
+                        <p class="settings-section-desc">Choose which development alerts and delivery notices you receive via email.</p>
+
+                        <div id="notifMsg" class="status-msg"></div>
+
+                        <form id="notifForm" onsubmit="savePreferences(event, 'notif')">
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <h4>Order Status &amp; Sprint Alerts</h4>
+                                    <p>Real-time notifications when your project transitions between Queued, Developing, and Staging Ready.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="notifOrders" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <h4>Payment &amp; UPI Settlement Receipts</h4>
+                                    <p>Instant confirmation receipts and downloadable GST invoices upon payment completion.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="notifPayments" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="toggle-row" style="margin-bottom:24px;">
+                                <div class="toggle-info">
+                                    <h4>Engineering Releases &amp; Tech Updates</h4>
+                                    <p>Product architecture briefings, IoT telemetry updates, and exclusive client sprint discounts.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="notifPromo">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-violet">Save Notification Settings</button>
+                        </form>
+                    </div>
+
+                    <!-- 5. PREFERENCES -->
+                    <div id="preferences" class="settings-section">
+                        <h2 class="settings-section-title">Regional &amp; Workspace Preferences</h2>
+                        <p class="settings-section-desc">Customize interface currency, preferred language, and telemetry themes.</p>
+
+                        <div id="prefMsg" class="status-msg"></div>
+
+                        <form id="prefForm" onsubmit="savePreferences(event, 'pref')">
+                            <div class="form-grid">
+                                <div>
+                                    <label class="form-label">Settlement Currency</label>
+                                    <select id="prefCurrency" class="form-input">
+                                        <option value="INR">INR (₹) — Indian Rupee (UPI Default)</option>
+                                        <option value="USD">USD ($) — US Dollar</option>
+                                        <option value="EUR">EUR (€) — Euro</option>
+                                        <option value="GBP">GBP (£) — British Pound</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="form-label">Language</label>
+                                    <select id="prefLang" class="form-input">
+                                        <option value="en">English (US / International)</option>
+                                        <option value="hi">Hindi (हिन्दी)</option>
+                                        <option value="es">Spanish (Español)</option>
+                                        <option value="fr">French (Français)</option>
+                                        <option value="de">German (Deutsch)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="margin-bottom:24px;">
+                                <label class="form-label">Interface Theme</label>
+                                <select id="prefTheme" class="form-input">
+                                    <option value="light">Frosted Glass Alabaster (Default CODIV OS)</option>
+                                    <option value="dark">Obsidian Darkroom (Dev Console)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-violet">Save Workspace Preferences</button>
+                        </form>
+                    </div>
+
+                    <!-- 6. BILLING -->
+                    <div id="billing" class="settings-section">
+                        <h2 class="settings-section-title">Billing &amp; Tax Information</h2>
+                        <p class="settings-section-desc">Manage invoicing entity details for official receipts and project delivery documentation.</p>
+
+                        <div id="billingMsg" class="status-msg"></div>
+
+                        <form id="billingForm" onsubmit="saveBilling(event)">
+                            <div class="form-grid">
+                                <div>
+                                    <label class="form-label">Legal Entity / Billing Name</label>
+                                    <input type="text" id="billName" class="form-input" placeholder="e.g. Acme Technologies LLP">
+                                </div>
+                                <div>
+                                    <label class="form-label">GSTIN / Tax Identification</label>
+                                    <input type="text" id="billGst" class="form-input" placeholder="e.g. 27AAAAA0000A1Z5">
+                                </div>
+                            </div>
+                            <div style="margin-bottom:20px;">
+                                <label class="form-label">Registered Business Address</label>
+                                <textarea id="billAddress" class="form-input" rows="3" placeholder="Full registered street address, City, PIN code..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-violet">Save Billing Profile</button>
+                        </form>
+                    </div>
+
+                    <!-- 7. DANGER ZONE -->
+                    <div id="danger-zone" class="settings-section">
+                        <h2 class="settings-section-title" style="color:#ef4444;">Danger Zone</h2>
+                        <p class="settings-section-desc">Irreversible account operations and session termination.</p>
+
+                        <div style="background:rgba(239, 68, 68, 0.06); border:1px solid rgba(239, 68, 68, 0.2); border-radius:var(--radius-sm); padding:20px; margin-bottom:20px;">
+                            <h4 style="color:#ef4444; margin-bottom:6px; font-weight:700;">Sign Out of All Sessions</h4>
+                            <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:12px;">Terminate active browser tokens across all devices.</p>
+                            <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+                        </div>
+
+                        <div style="background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.3); border-radius:var(--radius-sm); padding:20px;">
+                            <h4 style="color:#ef4444; margin-bottom:6px; font-weight:700;">Delete Client Account</h4>
+                            <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:12px;">Permanently erase your client profile, billing details, and personal telemetry from the database. This action cannot be undone.</p>
+                            <button class="btn btn-danger btn-sm" onclick="deleteAccount()">Permanently Delete Account</button>
+                        </div>
+                    </div>
+
+                </div>
             </div>
-        </aside>
+        </div>
+    </main>
 
-        <main class="settings-content">
-
-            <section id="overview" class="settings-section active">
-                <div class="section-header">
-                    <h2>Account Overview</h2>
-                    <p>At-a-glance summary of your Codiv account.</p>
-                </div>
-                <div class="form-grid">
-                    <div class="form-group" style="grid-column:1/-1;">
-                        <label class="form-label">Codiv User ID</label>
-                        <div class="readonly-val" id="dispUid">Loading...</div>
+    <!-- Universal Luxury Footer -->
+    <footer class="footer-frsion">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand" style="display:flex; align-items:center; gap:10px;">
+                        <img src="logo-white.svg" alt="CODIV Logo" class="footer-brand-logo" width="28" height="28">
+                        <span>CODIV OS</span>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label">Account Status</label>
-                        <div class="readonly-val" style="color:var(--success);">Active & Verified</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Member Since</label>
-                        <div class="readonly-val" id="createdAt">Loading...</div>
-                    </div>
-                    <div class="form-group" style="grid-column:1/-1;">
-                        <label class="form-label">Total Orders Placed</label>
-                        <div class="readonly-val" id="dispOrders">Loading...</div>
-                    </div>
-                    <div style="grid-column:1/-1;">
-                        <a href="index.html" class="btn btn-primary">Track / Pay for an Order</a>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); max-width:320px; line-height:1.65; margin-top:12px;">
+                        High-performance bespoke web systems, IoT telemetry, and cloud digital architectures engineered for scale.
+                    </p>
+                    <div class="footer-socials" style="margin-top:20px;">
+                        <a href="https://www.instagram.com/codiv.build?igsh=MWQxcHc1bHdqbHlueQ==" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                        <a href="https://x.com/codiv_build" target="_blank" rel="noopener noreferrer" class="social-link" title="X (Twitter)">
+                            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="https://youtube.com/@codiv_build?si=oKKtASlW7dvgdPfM" target="_blank" rel="noopener noreferrer" class="social-link" title="YouTube">
+                            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
                     </div>
                 </div>
-            </section>
 
-            <section id="edit-profile" class="settings-section">
-                <div class="section-header">
-                    <h2>Edit Profile</h2>
-                    <p>Update your personal information and public details.</p>
+                <div>
+                    <div class="footer-heading">Navigation</div>
+                    <a class="footer-link" href="index.html#categories">Solutions</a>
+                    <a class="footer-link" href="index.html#order">Configure Order</a>
+                    <a class="footer-link" href="index.html#tracker">Track Order</a>
+                    <a class="footer-link" href="index.html#reviews">Reviews</a>
+                    <a class="footer-link" href="portfolio.html">Portfolio</a>
                 </div>
-                <div id="profileMsg" class="status-msg"></div>
-                <form id="profileForm" onsubmit="saveProfile(event)">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">Full Name</label>
-                            <input type="text" id="profName" class="form-input" placeholder="John Doe">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Phone Number</label>
-                            <input type="tel" id="profPhone" class="form-input" placeholder="+91 98765 43210">
-                        </div>
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">Company / Brand Name</label>
-                            <input type="text" id="profCompany" class="form-input" placeholder="Your Startup Inc.">
-                        </div>
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">Location / Country</label>
-                            <input type="text" id="profLocation" class="form-input" placeholder="e.g. Mumbai, India">
-                        </div>
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">Short Bio</label>
-                            <textarea id="profBio" class="form-input" rows="3" placeholder="Tell us a bit about your business..."></textarea>
-                        </div>
+
+                <div>
+                    <div class="footer-heading">Resources</div>
+                    <a class="footer-link" href="documentation.html">Documentation</a>
+                    <a class="footer-link" href="faq.html">FAQ</a>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Platform</div>
+                    <a class="footer-link" href="INTEGRATION-GUIDE.html">API Guide</a>
+                    <a class="footer-link" href="analytics.html">Analytics</a>
+                    <a class="footer-link" href="admin.html">Admin Console</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 CODIV OS. All rights reserved.</span>
+                <span>Crafted with Codiv Glassmorphism &amp; High-Performance Architecture</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Integrated Sign In / Auth Modal -->
+    <div id="loginModal" class="modal-noir" onclick="if(event.target === this) closeLoginModal()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 style="font-size:1.3rem; font-weight:700;">Welcome to CODIV OS</h2>
+                <button class="modal-close" onclick="closeLoginModal()">✕</button>
+            </div>
+            <div class="tab-buttons-noir">
+                <button class="tab-btn-noir active" id="tabBtnLogin" onclick="switchAuthTab('login')">Sign In</button>
+                <button class="tab-btn-noir" id="tabBtnSignup" onclick="switchAuthTab('signup')">Create Account</button>
+            </div>
+
+            <!-- Sign In Form -->
+            <div id="loginTabContent" style="display:block;">
+                <form id="signInForm" onsubmit="handleSignIn(event)">
+                    <div class="status-msg error" id="loginModalMsg" style="display:none;"></div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-input-boxed" required placeholder="name@domain.com">
                     </div>
-                    <button type="submit" class="btn btn-primary" id="btnSaveProfile">Save Profile Changes</button>
+                    <div class="form-group" style="margin-bottom:20px;">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="loginPassword" class="form-input-boxed" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" id="loginSubmitBtn" class="btn btn-violet" style="width:100%;">Sign In to CODIV</button>
                 </form>
-            </section>
+            </div>
 
-            <section id="security" class="settings-section">
-                <div class="section-header">
-                    <h2>Security Settings</h2>
-                    <p>Manage your password and secure your account.</p>
-                </div>
-                <div id="securityMsg" class="status-msg"></div>
-
-                <h4 style="margin-bottom:var(--space-lg);color:var(--text-primary);font-size:1rem;">Change Password</h4>
-                <form id="passwordForm" onsubmit="changePassword(event)" style="margin-bottom: var(--space-3xl);">
-                    <div class="form-grid">
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">New Password</label>
-                            <input type="password" id="newPass" class="form-input" required placeholder="Minimum 6 characters">
-                        </div>
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">Confirm New Password</label>
-                            <input type="password" id="confirmPass" class="form-input" required placeholder="Type again to confirm">
-                        </div>
+            <!-- Sign Up Form -->
+            <div id="signupTabContent" style="display:none;">
+                <form id="signUpForm" onsubmit="handleSignUp(event)">
+                    <div class="status-msg error" id="signupModalMsg" style="display:none;"></div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="signupName" class="form-input-boxed" required placeholder="Johnathan Doe">
                     </div>
-                    <button type="submit" class="btn btn-primary" id="btnChangePass">Update Password</button>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="signupEmail" class="form-input-boxed" required placeholder="name@domain.com">
+                    </div>
+                    <div class="form-group" style="margin-bottom:20px;">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="signupPassword" class="form-input-boxed" required minlength="6" placeholder="Min. 6 characters">
+                    </div>
+                    <button type="submit" id="signupSubmitBtn" class="btn btn-violet" style="width:100%;">Create Client Account</button>
                 </form>
-
-                <h4 style="margin-bottom:var(--space-lg);color:var(--text-primary);font-size:1rem;">Advanced Security</h4>
-                <div class="toggle-row">
-                    <div class="toggle-info">
-                        <h4>Two-Factor Authentication (2FA)</h4>
-                        <p>Require an extra code when logging in. (UI Demo)</p>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle2FA">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-            </section>
-
-            <section id="notifications" class="settings-section">
-                <div class="section-header">
-                    <h2>Notification Preferences</h2>
-                    <p>Control what emails and alerts you receive from Codiv.</p>
-                </div>
-                <div id="notifMsg" class="status-msg"></div>
-
-                <form id="notifForm" onsubmit="savePreferences(event, 'notif')">
-                    <div class="toggle-row">
-                        <div class="toggle-info">
-                            <h4>Order Updates</h4>
-                            <p>Get notified when your website design moves to the next stage.</p>
-                        </div>
-                        <label class="switch"><input type="checkbox" id="notifOrders" checked><span class="slider"></span></label>
-                    </div>
-                    <div class="toggle-row">
-                        <div class="toggle-info">
-                            <h4>Payment Receipts</h4>
-                            <p>Receive an email invoice immediately after UPI confirmation.</p>
-                        </div>
-                        <label class="switch"><input type="checkbox" id="notifPayments" checked><span class="slider"></span></label>
-                    </div>
-                    <div class="toggle-row">
-                        <div class="toggle-info">
-                            <h4>Promotions & Offers</h4>
-                            <p>Occasional emails about new templates or discounts.</p>
-                        </div>
-                        <label class="switch"><input type="checkbox" id="notifPromo"><span class="slider"></span></label>
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="margin-top:var(--space-lg);">Save Preferences</button>
-                </form>
-            </section>
-
-            <section id="preferences" class="settings-section">
-                <div class="section-header">
-                    <h2>Account Preferences</h2>
-                    <p>Customize your experience on the platform.</p>
-                </div>
-                <div id="prefMsg" class="status-msg"></div>
-
-                <form id="prefForm" onsubmit="savePreferences(event, 'pref')">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label">Dashboard Language</label>
-                            <select id="prefLang" class="form-input-boxed">
-                                <option value="en">English (US)</option>
-                                <option value="hi">Hindi (हिंदी)</option>
-                                <option value="es">Spanish (Español)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Preferred Currency</label>
-                            <select id="prefCurrency" class="form-input-boxed">
-                                <option value="INR">Indian Rupee (₹)</option>
-                                <option value="USD">US Dollar ($)</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">UI Theme</label>
-                            <select id="prefTheme" class="form-input-boxed">
-                                <option value="dark">Dark Theme (Default)</option>
-                                <option value="light">Light Theme (Coming Soon)</option>
-                                <option value="system">Sync with System</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Save Preferences</button>
-                </form>
-            </section>
-
-            <section id="billing" class="settings-section">
-                <div class="section-header">
-                    <h2>Billing Details</h2>
-                    <p>Used for generating invoices for your website orders.</p>
-                </div>
-                <div id="billingMsg" class="status-msg"></div>
-
-                <form id="billingForm" onsubmit="saveBilling(event)">
-                    <div class="form-grid">
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">Billing Name / Company</label>
-                            <input type="text" id="billName" class="form-input" placeholder="Name to appear on invoices">
-                        </div>
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">GSTIN / Tax ID (Optional)</label>
-                            <input type="text" id="billTax" class="form-input" placeholder="e.g. 22AAAAA0000A1Z5">
-                        </div>
-                        <div class="form-group" style="grid-column:1/-1;">
-                            <label class="form-label">Full Address</label>
-                            <textarea id="billAddress" class="form-input" rows="3" placeholder="Street, City, State, ZIP"></textarea>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Save Billing Info</button>
-                </form>
-            </section>
-
-            <section id="danger" class="settings-section">
-                <div class="section-header" style="border-bottom-color: rgba(239,68,68,0.3);">
-                    <h2 style="color:var(--danger);">Danger Zone</h2>
-                    <p>Irreversible and destructive actions.</p>
-                </div>
-
-                <div class="toggle-row" style="border-color: rgba(239,68,68,0.3); background: var(--danger-soft); align-items:flex-start;">
-                    <div class="toggle-info">
-                        <h4 style="color:var(--danger);">Delete Account</h4>
-                        <p style="margin-bottom:var(--space-lg);">Permanently delete your account, order history, and preferences. This action cannot be undone.</p>
-                        <button class="btn btn-danger" onclick="deleteAccount()">Delete Account</button>
-                    </div>
-                </div>
-
-                <div class="toggle-row" style="margin-top:var(--space-xl);">
-                    <div class="toggle-info">
-                        <h4>Export Data</h4>
-                        <p style="margin-bottom:var(--space-lg);">Download a JSON copy of all data associated with your account.</p>
-                        <button class="btn btn-outline" onclick="alert('Export feature coming soon!')">Request Data Export</button>
-                    </div>
-                </div>
-            </section>
-
-        </main>
+            </div>
+        </div>
     </div>
 
+    <!-- Firebase & Dynamic Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
@@ -415,111 +815,141 @@
 
         let currentUser = null;
 
+        function toggleMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.toggle('active');
+        }
+        function closeMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.remove('active');
+        }
+        // Standard OS Pointer enabled
+
+        // Auth state handler
         auth.onAuthStateChanged((user) => {
+            const authOverlay = document.getElementById('authOverlay');
+            const mainContent = document.getElementById('mainContent');
+            const userInfo = document.getElementById('userInfo');
+            const userEmail = document.getElementById('userEmail');
+            const orderNavBtn = document.getElementById('orderNavBtn');
+            const adminBtn = document.getElementById('adminBtn');
+
             if (user) {
                 currentUser = user;
-                document.getElementById('authOverlay').style.display = 'none';
+                if (authOverlay) authOverlay.style.display = 'none';
+                if (mainContent) mainContent.style.display = 'grid';
+                if (userInfo) userInfo.style.display = 'inline-flex';
+                if (orderNavBtn) orderNavBtn.style.display = 'none';
 
-                document.getElementById('sidebarEmail').textContent = user.email;
+                let userName = user.displayName;
+                if (!userName && user.email) {
+                    const handle = user.email.split('@')[0];
+                    userName = handle.replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                }
+                if (userEmail) userEmail.textContent = userName || 'Profile';
+
+                document.getElementById('dispName').textContent = userName || 'Client';
+                document.getElementById('dispEmail').textContent = user.email;
                 document.getElementById('dispUid').textContent = user.uid;
-                document.getElementById('createdAt').textContent = new Date(user.metadata.creationTime).toLocaleDateString('en-IN');
-                document.getElementById('avatarInitials').textContent = user.email.charAt(0).toUpperCase();
+                document.getElementById('sidebarName').textContent = userName || 'Client';
+                document.getElementById('sidebarEmail').textContent = user.email;
+                document.getElementById('userAvatar').textContent = (userName || user.email).charAt(0).toUpperCase();
 
-                checkAdminStatus(user.uid);
+                if (user.metadata && user.metadata.creationTime) {
+                    document.getElementById('createdAt').textContent = new Date(user.metadata.creationTime).toLocaleDateString('en-IN', {
+                        year: 'numeric', month: 'short', day: 'numeric'
+                    });
+                }
+
+                // Check Admin Status
+                db.ref('admins/' + user.uid).once('value').then((snap) => {
+                    const badge = document.getElementById('userTierBadge');
+                    if (snap.exists()) {
+                        if (badge) {
+                            badge.textContent = 'CODIV Admin';
+                            badge.className = 'role-badge badge-admin';
+                        }
+                        if (adminBtn) adminBtn.style.display = 'inline-flex';
+                    } else {
+                        if (badge) {
+                            badge.textContent = 'Verified Client';
+                            badge.className = 'role-badge badge-user';
+                        }
+                        if (adminBtn) adminBtn.style.display = 'none';
+                    }
+                }).catch(() => {});
+
                 loadUserData(user.uid);
             } else {
-                document.getElementById('authOverlay').style.display = 'flex';
+                currentUser = null;
+                if (authOverlay) authOverlay.style.display = 'block';
+                if (mainContent) mainContent.style.display = 'none';
+                if (userInfo) userInfo.style.display = 'none';
+                if (orderNavBtn) orderNavBtn.style.display = 'inline-flex';
+                if (adminBtn) adminBtn.style.display = 'none';
             }
         });
 
-        const tabs = document.querySelectorAll('.nav-tab');
-        const sections = document.querySelectorAll('.settings-section');
-
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active'));
-                sections.forEach(s => s.classList.remove('active'));
-                tab.classList.add('active');
-                document.getElementById(tab.getAttribute('data-target')).classList.add('active');
-            });
-        });
-
-        function checkAdminStatus(uid) {
-            db.ref('admins/' + uid).once('value').then(snap => {
-                const badge = document.getElementById('roleBadge');
-                if (snap.exists()) {
-                    badge.textContent = 'Admin';
-                    badge.className = 'role-badge badge-admin';
-                } else {
-                    badge.textContent = 'User';
-                    badge.className = 'role-badge badge-user';
-                }
-            }).catch(e => console.log("User is not admin."));
+        function switchSection(secId, btn) {
+            document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById(secId);
+            if (target) target.classList.add('active');
+            if (btn) btn.classList.add('active');
         }
 
         function loadUserData(uid) {
-            db.ref('users/' + uid + '/orders').once('value').then(snap => {
-                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-                document.getElementById('dispOrders').textContent = count + (count === 1 ? ' order' : ' orders');
-            }).catch(() => { document.getElementById('dispOrders').textContent = '0 orders'; });
-
-            db.ref('users/' + uid + '/profile').once('value').then(snap => {
+            // Load Profile Data (supporting both /profile and root /)
+            db.ref('users/' + uid).once('value', (snap) => {
                 if (snap.exists()) {
-                    const p = snap.val();
-                    document.getElementById('profName').value = p.name || '';
-                    document.getElementById('profPhone').value = p.phone || '';
-                    document.getElementById('profCompany').value = p.company || '';
-                    document.getElementById('profLocation').value = p.location || '';
-                    document.getElementById('profBio').value = p.bio || '';
+                    const data = snap.val();
+                    const prof = data.profile || data;
 
-                    if (p.name) {
-                        document.getElementById('sidebarName').textContent = p.name;
-                        document.getElementById('avatarInitials').textContent = p.name.charAt(0).toUpperCase();
-                    } else {
-                        document.getElementById('sidebarName').textContent = 'Welcome!';
+                    if (prof.name) {
+                        document.getElementById('profName').value = prof.name;
+                        document.getElementById('dispName').textContent = prof.name;
+                        document.getElementById('sidebarName').textContent = prof.name;
+                        document.getElementById('userAvatar').textContent = prof.name.charAt(0).toUpperCase();
                     }
-                } else {
-                    document.getElementById('sidebarName').textContent = 'Welcome!';
-                }
-            });
+                    if (prof.phone) document.getElementById('profPhone').value = prof.phone;
+                    if (prof.company) document.getElementById('profCompany').value = prof.company;
+                    if (prof.location) document.getElementById('profLocation').value = prof.location;
+                    if (prof.bio) document.getElementById('profBio').value = prof.bio;
 
-            db.ref('users/' + uid + '/preferences').once('value').then(snap => {
-                if (snap.exists()) {
-                    const pref = snap.val();
-                    document.getElementById('notifOrders').checked = pref.notifOrders !== false;
-                    document.getElementById('notifPayments').checked = pref.notifPayments !== false;
-                    document.getElementById('notifPromo').checked = pref.notifPromo === true;
-                    document.getElementById('toggle2FA').checked = pref.use2FA === true;
+                    // Load Billing Profile
+                    const bill = data.billing || {};
+                    if (bill.name) document.getElementById('billName').value = bill.name;
+                    if (bill.gst || bill.taxId) document.getElementById('billGst').value = bill.gst || bill.taxId;
+                    if (bill.address) document.getElementById('billAddress').value = bill.address;
 
-                    if (pref.lang) document.getElementById('prefLang').value = pref.lang;
+                    // Load Preferences
+                    const pref = data.preferences || data;
+                    if (pref.notifOrders !== undefined) document.getElementById('notifOrders').checked = pref.notifOrders;
+                    if (pref.notifPayments !== undefined) document.getElementById('notifPayments').checked = pref.notifPayments;
+                    if (pref.notifPromo !== undefined) document.getElementById('notifPromo').checked = pref.notifPromo;
+                    if (pref.use2FA !== undefined) document.getElementById('toggle2FA').checked = pref.use2FA;
                     if (pref.currency) document.getElementById('prefCurrency').value = pref.currency;
+                    if (pref.language || pref.lang) document.getElementById('prefLang').value = pref.language || pref.lang;
                     if (pref.theme) document.getElementById('prefTheme').value = pref.theme;
                 }
             });
 
-            db.ref('users/' + uid + '/billing').once('value').then(snap => {
-                if (snap.exists()) {
-                    const b = snap.val();
-                    document.getElementById('billName').value = b.name || '';
-                    document.getElementById('billTax').value = b.taxId || '';
-                    document.getElementById('billAddress').value = b.address || '';
-                }
+            // Count Active Orders
+            db.ref('users/' + uid + '/orders').once('value', (snap) => {
+                const orders = snap.val();
+                const count = orders ? Object.keys(orders).length : 0;
+                document.getElementById('dispOrders').textContent = count + (count === 1 ? ' Project' : ' Projects Recorded');
             });
-        }
-
-        function showMsg(id, msg, isError = false) {
-            const el = document.getElementById(id);
-            el.textContent = msg;
-            el.className = 'status-msg ' + (isError ? 'error' : 'success');
-            setTimeout(() => { el.style.display = 'none'; }, 4000);
         }
 
         async function saveProfile(e) {
             e.preventDefault();
             if (!currentUser) return;
-            const btn = document.getElementById('btnSaveProfile'); btn.disabled = true; btn.textContent = 'Saving...';
+            const btn = document.getElementById('btnSaveProfile');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
 
-            const data = {
+            const profData = {
                 name: document.getElementById('profName').value.trim(),
                 phone: document.getElementById('profPhone').value.trim(),
                 company: document.getElementById('profCompany').value.trim(),
@@ -528,146 +958,218 @@
             };
 
             try {
-                await db.ref('users/' + currentUser.uid + '/profile').update(data);
-                showMsg('profileMsg', 'Profile updated successfully!');
-                if (data.name) {
-                    document.getElementById('sidebarName').textContent = data.name;
-                    document.getElementById('avatarInitials').textContent = data.name.charAt(0).toUpperCase();
+                await db.ref('users/' + currentUser.uid + '/profile').update(profData);
+                await db.ref('users/' + currentUser.uid).update(profData);
+                showMsg('profileMsg', 'Profile updated successfully!', 'success');
+                if (profData.name) {
+                    document.getElementById('dispName').textContent = profData.name;
+                    document.getElementById('sidebarName').textContent = profData.name;
+                    document.getElementById('userAvatar').textContent = profData.name.charAt(0).toUpperCase();
                 }
-            } catch (err) { showMsg('profileMsg', 'Error: ' + err.message, true); }
-            finally { btn.disabled = false; btn.textContent = 'Save Profile Changes'; }
+            } catch (err) {
+                showMsg('profileMsg', 'Error updating profile: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Profile Changes';
+            }
+        }
+
+        async function changePassword(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const p1 = document.getElementById('newPass').value;
+            const p2 = document.getElementById('confirmPass').value;
+            const btn = document.getElementById('btnChangePass');
+
+            if (p1 !== p2) {
+                showMsg('securityMsg', 'Passwords do not match.', 'error');
+                return;
+            }
+            if (p1.length < 6) {
+                showMsg('securityMsg', 'Password must be at least 6 characters long.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Updating...';
+
+            try {
+                await currentUser.updatePassword(p1);
+                showMsg('securityMsg', 'Account password updated successfully!', 'success');
+                document.getElementById('passwordForm').reset();
+            } catch (err) {
+                if (err.code === 'auth/requires-recent-login') {
+                    showMsg('securityMsg', 'For security, please sign out and sign back in before changing your password.', 'error');
+                } else {
+                    showMsg('securityMsg', 'Error: ' + err.message, 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Update Account Password';
+            }
         }
 
         async function savePreferences(e, type) {
-            e.preventDefault();
+            if (e && e.preventDefault) e.preventDefault();
             if (!currentUser) return;
 
-            const data = {
+            const prefData = {
                 notifOrders: document.getElementById('notifOrders').checked,
                 notifPayments: document.getElementById('notifPayments').checked,
                 notifPromo: document.getElementById('notifPromo').checked,
-                lang: document.getElementById('prefLang').value,
+                use2FA: document.getElementById('toggle2FA').checked,
                 currency: document.getElementById('prefCurrency').value,
-                theme: document.getElementById('prefTheme').value,
-                use2FA: document.getElementById('toggle2FA').checked
+                language: document.getElementById('prefLang').value,
+                theme: document.getElementById('prefTheme').value
             };
 
             try {
-                await db.ref('users/' + currentUser.uid + '/preferences').update(data);
-                if (type === 'notif') showMsg('notifMsg', 'Notification settings saved!');
-                if (type === 'pref') showMsg('prefMsg', 'Preferences updated!');
+                await db.ref('users/' + currentUser.uid + '/preferences').update(prefData);
+                const msgId = type === 'notif' ? 'notifMsg' : (type === 'security' ? 'securityMsg' : 'prefMsg');
+                showMsg(msgId, 'Preferences saved successfully!', 'success');
             } catch (err) {
-                if (type === 'notif') showMsg('notifMsg', 'Error: ' + err.message, true);
-                if (type === 'pref') showMsg('prefMsg', 'Error: ' + err.message, true);
+                const msgId = type === 'notif' ? 'notifMsg' : (type === 'security' ? 'securityMsg' : 'prefMsg');
+                showMsg(msgId, 'Error saving preferences: ' + err.message, 'error');
             }
         }
 
         async function saveBilling(e) {
             e.preventDefault();
             if (!currentUser) return;
-            const data = {
+
+            const billingData = {
                 name: document.getElementById('billName').value.trim(),
-                taxId: document.getElementById('billTax').value.trim(),
+                gst: document.getElementById('billGst').value.trim(),
+                taxId: document.getElementById('billGst').value.trim(),
                 address: document.getElementById('billAddress').value.trim()
             };
+
             try {
-                await db.ref('users/' + currentUser.uid + '/billing').update(data);
-                showMsg('billingMsg', 'Billing details saved!');
-            } catch (err) { showMsg('billingMsg', 'Error: ' + err.message, true); }
-        }
-
-        async function changePassword(e) {
-            e.preventDefault();
-            const pass = document.getElementById('newPass').value;
-            const conf = document.getElementById('confirmPass').value;
-            const btn = document.getElementById('btnChangePass');
-
-            if (pass !== conf) { showMsg('securityMsg', 'Passwords do not match.', true); return; }
-            if (pass.length < 6) { showMsg('securityMsg', 'Password must be at least 6 characters.', true); return; }
-
-            btn.disabled = true; btn.textContent = 'Updating...';
-            try {
-                await currentUser.updatePassword(pass);
-                showMsg('securityMsg', 'Password updated successfully!');
-                document.getElementById('passwordForm').reset();
+                await db.ref('users/' + currentUser.uid + '/billing').update(billingData);
+                showMsg('billingMsg', 'Billing and tax profile saved!', 'success');
             } catch (err) {
-                if (err.code === 'auth/requires-recent-login') {
-                    showMsg('securityMsg', 'Please log out and log back in to change your password.', true);
-                } else {
-                    showMsg('securityMsg', 'Error: ' + err.message, true);
-                }
+                showMsg('billingMsg', 'Error saving billing profile: ' + err.message, 'error');
             }
-            finally { btn.disabled = false; btn.textContent = 'Update Password'; }
         }
 
-        async function deleteAccount() {
+        function showMsg(elId, text, type) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.className = 'status-msg ' + type;
+            el.textContent = text;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 4500);
+        }
+
+        function copyUid() {
             if (!currentUser) return;
-            const confirmStr = prompt(`WARNING: This will permanently delete your account.\nType "DELETE" to confirm.`);
-            if (confirmStr === "DELETE") {
-                try {
-                    await currentUser.delete();
-                    alert("Account deleted.");
-                    window.location.href = 'index.html';
-                } catch (err) {
-                    if (err.code === 'auth/requires-recent-login') {
-                        alert("For security reasons, please log out and log back in before deleting your account.");
-                    } else {
-                        alert("Error: " + err.message);
-                    }
-                }
-            }
+            navigator.clipboard.writeText(currentUser.uid).then(() => {
+                alert("Client UID Token copied to clipboard!");
+            });
         }
 
-        function logoutUser() {
+        function logout() {
             auth.signOut().then(() => {
                 window.location.href = 'index.html';
             });
         }
 
-        /* ── SHARED UI JS ── */
-        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); document.getElementById('hamburger').classList.toggle('open'); }
-        function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); }
-
-        document.addEventListener('click', function (e) {
-            const nav = document.querySelector('.nav-editorial');
-            if (nav && !nav.contains(e.target) && !document.getElementById('mobileMenu').contains(e.target) && document.getElementById('mobileMenu').classList.contains('open')) closeMobileMenu();
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            window.addEventListener('scroll', () => {
-                const nav = document.getElementById('mainNav');
-                if (window.scrollY > 50) nav.classList.add('nav-scrolled');
-                else nav.classList.remove('nav-scrolled');
-            });
-
-            if (window.matchMedia('(pointer: fine)').matches) {
-                const dot = document.getElementById('cursorDot');
-                const ring = document.getElementById('cursorRing');
-                let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-                let ringX = mouseX, ringY = mouseY;
-
-                window.addEventListener('mousemove', (e) => {
-                    mouseX = e.clientX; mouseY = e.clientY;
-                    if (dot) { dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px'; }
-                });
-
-                window.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
-                window.addEventListener('mouseup', () => document.body.classList.remove('cursor-click'));
-
-                function updateCursorRing() {
-                    ringX += (mouseX - ringX) * 0.18;
-                    ringY += (mouseY - ringY) * 0.18;
-                    if (ring) { ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px'; }
-                    requestAnimationFrame(updateCursorRing);
+        async function deleteAccount() {
+            if (!currentUser) return;
+            const conf = prompt('WARNING: Permanently delete your account and all project records?\nType "DELETE" to confirm:');
+            if (conf === "DELETE") {
+                try {
+                    await db.ref('users/' + currentUser.uid).remove();
+                    await currentUser.delete();
+                    alert("Account permanently deleted.");
+                    window.location.href = 'index.html';
+                } catch (err) {
+                    if (err.code === 'auth/requires-recent-login') {
+                        alert("For security, please sign out and sign back in before deleting your account.");
+                    } else {
+                        alert("Error deleting account: " + err.message);
+                    }
                 }
-                updateCursorRing();
-
-                document.querySelectorAll('a, button, [onclick], .nav-tab, .switch, input, select').forEach(el => {
-                    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-                    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-                });
             }
-        });
+        }
+
+        // Login Modal Controls
+        function openLoginModal() {
+            const m = document.getElementById('loginModal');
+            if (m) m.classList.add('active');
+        }
+        function closeLoginModal() {
+            const m = document.getElementById('loginModal');
+            if (m) m.classList.remove('active');
+        }
+
+        function switchAuthTab(tab) {
+            const loginBtn = document.getElementById('tabBtnLogin');
+            const signupBtn = document.getElementById('tabBtnSignup');
+            const loginContent = document.getElementById('loginTabContent');
+            const signupContent = document.getElementById('signupTabContent');
+
+            if (tab === 'login') {
+                loginBtn.classList.add('active');
+                signupBtn.classList.remove('active');
+                loginContent.style.display = 'block';
+                signupContent.style.display = 'none';
+            } else {
+                signupBtn.classList.add('active');
+                loginBtn.classList.remove('active');
+                signupContent.style.display = 'block';
+                loginContent.style.display = 'none';
+            }
+        }
+
+        async function handleSignIn(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            const msg = document.getElementById('loginModalMsg');
+            const btn = document.getElementById('loginSubmitBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+            msg.style.display = 'none';
+
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                closeLoginModal();
+            } catch (err) {
+                msg.textContent = err.message;
+                msg.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign In to CODIV';
+            }
+        }
+
+        async function handleSignUp(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const pass = document.getElementById('signupPassword').value;
+            const msg = document.getElementById('signupModalMsg');
+            const btn = document.getElementById('signupSubmitBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Creating Account...';
+            msg.style.display = 'none';
+
+            try {
+                const cred = await auth.createUserWithEmailAndPassword(email, pass);
+                await cred.user.updateProfile({ displayName: name });
+                await db.ref('users/' + cred.user.uid + '/profile').set({ name, email });
+                closeLoginModal();
+            } catch (err) {
+                msg.textContent = err.message;
+                msg.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Client Account';
+            }
+        }
     </script>
 </body>
 </html>

@@ -3,126 +3,296 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Codiv — Documentation</title>
-    <meta name="description" content="Technical documentation for the Codiv platform.">
-    <link rel="stylesheet" href="styles.css">
-    <!-- Favicon & Search Engine Icons -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Technical Documentation — CODIV OS</title>
+    <meta name="description" content="Technical documentation, API references, architecture guides, and deployment workflows for CODIV OS.">
+    <link rel="stylesheet" href="css/frsion.css">
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/svg+xml" href="logo-bw.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#08080a">
+    <meta name="theme-color" content="#f4f1ea">
+
     <style>
-        /* ── DOCS-SPECIFIC ── */
-        .docs-hero {
-            padding: calc(var(--nav-height) + var(--space-5xl)) 0 var(--space-4xl);
-            border-bottom: 1px solid var(--border);
+        /* Documentation Dedicated Luxury Overrides */
+        .docs-hero-slab {
+            padding: calc(var(--nav-height) + 40px) 0 24px;
+            position: relative;
         }
 
         .docs-layout {
             display: grid;
-            grid-template-columns: 240px 1fr;
-            gap: var(--space-4xl);
+            grid-template-columns: 280px 1fr;
+            gap: 36px;
+            margin-bottom: 80px;
             align-items: start;
-            padding: var(--space-4xl) 0;
+        }
+
+        @media (max-width: 960px) {
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+            .docs-sidebar {
+                position: static !important;
+                margin-bottom: 24px;
+            }
         }
 
         .docs-sidebar {
             position: sticky;
-            top: calc(var(--nav-height) + var(--space-xl));
-            border-right: 1px solid var(--border);
-            padding-right: var(--space-xl);
+            top: calc(var(--nav-height) + 24px);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 24px 18px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 1);
         }
-        .docs-sidebar .sidebar-label {
+
+        .docs-sidebar-header {
             font-family: var(--font-mono);
-            font-size: 0.65rem;
-            font-weight: 600;
+            font-size: 0.72rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.12em;
             color: var(--text-muted);
-            margin-bottom: var(--space-lg);
+            padding: 0 12px 14px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-        .docs-nav { display: flex; flex-direction: column; gap: 0.25rem; }
-        .docs-nav a {
+
+        .docs-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .docs-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
             color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.9rem;
-            padding: 0.5rem 0.75rem;
-            border-left: 1px solid var(--border);
             transition: all var(--duration-fast);
-            display: flex;
-            gap: var(--space-sm);
-        }
-        .docs-nav a .idx {
-            font-family: var(--font-mono);
-            font-size: 0.7rem;
-            color: var(--text-muted);
-        }
-        .docs-nav a:hover, .docs-nav a.active {
-            color: var(--text-primary);
-            border-left-color: var(--accent);
+            border: 1px solid transparent;
         }
 
-        .docs-content { min-width: 0; }
-        .doc-section {
-            margin-bottom: var(--space-5xl);
-            scroll-margin-top: calc(var(--nav-height) + var(--space-xl));
-            padding-bottom: var(--space-4xl);
-            border-bottom: 1px solid var(--border);
+        .docs-nav-item .nav-idx {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            transition: color var(--duration-fast);
         }
-        .doc-section:last-child { border-bottom: none; }
-        .doc-section h2 {
-            font-size: clamp(1.6rem, 3vw, 2.4rem);
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            margin-bottom: var(--space-lg);
-        }
-        .doc-section .doc-body { color: var(--text-secondary); line-height: 1.8; font-size: 0.95rem; }
-        .doc-section .doc-body p { margin-bottom: var(--space-md); }
-        .doc-section .doc-body pre {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            padding: var(--space-lg);
-            overflow-x: auto;
+
+        .docs-nav-item:hover {
+            background: rgba(124, 58, 237, 0.06);
             color: var(--text-primary);
+            transform: translateX(3px);
+        }
+
+        .docs-nav-item.active {
+            background: rgba(124, 58, 237, 0.12);
+            color: var(--violet-primary);
+            border-color: rgba(124, 58, 237, 0.25);
+            font-weight: 700;
+        }
+
+        .docs-nav-item.active .nav-idx {
+            color: var(--violet-primary);
+        }
+
+        .docs-search-bar {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            transition: all var(--duration-fast);
+        }
+
+        .docs-search-bar:focus-within {
+            border-color: rgba(124, 58, 237, 0.4);
+            box-shadow: 0 8px 28px rgba(124, 58, 237, 0.1);
+        }
+
+        .docs-search-bar input {
+            border: none;
+            background: transparent;
+            font-size: 0.92rem;
+            width: 100%;
+            outline: none;
+            color: var(--text-primary);
+        }
+
+        .docs-content-stream {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .docs-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 40px 44px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 1);
+            scroll-margin-top: calc(var(--nav-height) + 30px);
+            transition: border-color 0.3s ease;
+        }
+
+        @media (max-width: 640px) {
+            .docs-card {
+                padding: 26px 20px;
+            }
+        }
+
+        .docs-card:hover {
+            border-color: rgba(124, 58, 237, 0.35);
+        }
+
+        .doc-section-num {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--violet-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 8px;
+        }
+
+        .doc-title {
+            font-family: var(--font-display);
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+            margin-bottom: 18px;
+            letter-spacing: -0.01em;
+        }
+
+        .doc-body-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.72;
+        }
+
+        .doc-body-text p {
+            margin-bottom: 16px;
+        }
+
+        .doc-body-text ul, .doc-body-text ol {
+            padding-left: 24px;
+            margin-bottom: 18px;
+        }
+
+        .doc-body-text li {
+            margin-bottom: 8px;
+        }
+
+        .code-box-header {
+            background: rgba(28, 25, 45, 0.98);
+            padding: 10px 18px;
+            border-top-left-radius: var(--radius-sm);
+            border-top-right-radius: var(--radius-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: rgba(244, 241, 234, 0.7);
+        }
+
+        .code-box-pre {
+            background: rgba(15, 12, 28, 0.95);
+            color: #f4f1ea;
+            padding: 20px 22px;
+            border-bottom-left-radius: var(--radius-sm);
+            border-bottom-right-radius: var(--radius-sm);
             font-family: var(--font-mono);
             font-size: 0.85rem;
-            margin: var(--space-lg) 0;
-        }
-        .doc-section .doc-body code {
-            font-family: var(--font-mono);
-            color: var(--accent);
-            font-size: 0.85em;
+            line-height: 1.65;
+            overflow-x: auto;
+            margin: 0 0 20px;
         }
 
-        @media (max-width: 900px) {
-            .docs-layout { grid-template-columns: 1fr; gap: var(--space-2xl); }
-            .docs-sidebar { position: static; border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: var(--space-lg); }
-            .docs-nav { flex-direction: row; flex-wrap: wrap; }
-            .docs-hero { padding: calc(var(--nav-height) + var(--space-4xl)) 0 var(--space-3xl); }
+        .copy-code-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #f4f1ea;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            transition: all var(--duration-fast);
+        }
+
+        .copy-code-btn:hover {
+            background: var(--violet-primary);
+            border-color: var(--violet-primary);
+        }
+
+        .doc-callout {
+            background: rgba(124, 58, 237, 0.08);
+            border-left: 3px solid var(--violet-primary);
+            padding: 16px 20px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 20px 0;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .doc-callout strong {
+            color: var(--violet-primary);
         }
     </style>
 </head>
 <body>
 
-    <div class="cursor-dot" id="cursorDot"></div>
-    <div class="cursor-ring" id="cursorRing"><span class="cursor-text" id="cursorText"></span></div>
 
+    <!-- Top Fixed Control Center -->
     <nav class="nav-editorial" id="mainNav">
         <div class="nav-inner">
-            <a class="nav-logo" href="index.html">CODIV</a>
-            <ul class="nav-links">
+            <a href="index.html" class="nav-logo">
+                <img src="logo-bw.svg" alt="CODIV Logo" class="nav-logo-icon" width="28" height="28">
+                <span>CODIV</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
                 <li><a class="nav-link" href="index.html">Home</a></li>
+                <li><a class="nav-link" href="index.html#categories">Categories</a></li>
+                <li><a class="nav-link" href="index.html#order">Order</a></li>
+                <li><a class="nav-link" href="index.html#tracker">Track</a></li>
                 <li><a class="nav-link" href="portfolio.html">Portfolio</a></li>
                 <li><a class="nav-link" href="faq.html">FAQ</a></li>
-                <li><a class="nav-link active" href="documentation.html">Docs</a></li>
             </ul>
-            <div class="nav-auth">
-                <button id="adminBtn" class="btn btn-warning btn-sm" style="display:none;" onclick="document.getElementById('adminModal').classList.add('active'); renderAdminList();">Manage Docs</button>
-                <a href="index.html" class="btn btn-outline btn-sm">Sign In</a>
+            <div class="nav-auth" id="navAuthSection">
+                <button id="adminBtn" class="btn btn-warning btn-sm" style="display:none; margin-right:8px;" onclick="openAdminModal()">Manage Docs</button>
+                <a href="index.html#order" id="orderNavBtn" class="btn btn-dark-pill btn-sm">Order Now</a>
+                <div id="userInfo" class="hidden" style="display:none; align-items:center; gap:12px;">
+                    <a href="profile.html" class="nav-link" style="font-weight:600;"><span class="user-email" id="userEmail"></span></a>
+                    <button class="btn btn-danger btn-sm" onclick="auth.signOut().then(() => location.reload())">Logout</button>
+                </div>
             </div>
             <button class="hamburger-noir" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
                 <span></span><span></span><span></span>
@@ -130,259 +300,517 @@
         </div>
     </nav>
 
-    <div class="mobile-menu-noir" id="mobileMenu">
-        <a class="mobile-nav-item" href="index.html"><span class="mobile-nav-num">01</span> Home</a>
-        <a class="mobile-nav-item" href="portfolio.html"><span class="mobile-nav-num">02</span> Portfolio</a>
-        <a class="mobile-nav-item" href="faq.html"><span class="mobile-nav-num">03</span> FAQ</a>
-        <a class="mobile-nav-item" href="documentation.html"><span class="mobile-nav-num">04</span> Docs</a>
-        <div class="mobile-menu-auth">
-            <a href="index.html" class="btn btn-primary btn-block" style="text-align:center;">Sign In</a>
-        </div>
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu-drawer" id="mobileMenu" onclick="closeMobileMenu()">
+        <a href="index.html" onclick="closeMobileMenu()">Home</a>
+        <a href="index.html#categories" onclick="closeMobileMenu()">Solutions</a>
+        <a href="index.html#order" onclick="closeMobileMenu()">Order</a>
+        <a href="index.html#tracker" onclick="closeMobileMenu()">Track</a>
+        <a href="portfolio.html" onclick="closeMobileMenu()">Portfolio</a>
+        <a href="faq.html" onclick="closeMobileMenu()">FAQ</a>
+        <a href="profile.html" onclick="closeMobileMenu()">Account</a>
+        <a href="documentation.html" onclick="closeMobileMenu()">Docs</a>
     </div>
 
-    <header class="docs-hero">
+    <!-- Hero Header -->
+    <header class="docs-hero-slab">
         <div class="container">
-            <div class="section-num reveal">01 / Reference</div>
-            <h1 class="t-display reveal reveal-delay-1">Technical<br>Documentation</h1>
-            <p class="t-subtitle reveal reveal-delay-2" style="margin-top:var(--space-xl);max-width:560px;">Guides, references, and resources for working with the Codiv platform.</p>
+            <div class="section-num" style="margin-bottom:6px;">04 // ARCHITECTURE &amp; PLATFORM MANUAL</div>
+            <h1 class="t-display">Technical<br>Documentation</h1>
+            <p class="t-subtitle" style="max-width:680px;">
+                Comprehensive architectural blueprints, API specifications, queue verification protocols, and deployment procedures for CODIV systems.
+            </p>
         </div>
     </header>
 
-    <div class="container">
-        <div class="docs-layout">
-            <aside class="docs-sidebar">
-                <div class="sidebar-label">Contents</div>
-                <div class="docs-nav" id="docsNav">
-                    <p style="color:var(--text-muted);font-size:0.9rem;">Loading...</p>
-                </div>
-            </aside>
-            <main class="docs-content" id="docsContent">
-                <p style="color:var(--text-muted);">Loading documentation...</p>
-            </main>
-        </div>
-    </div>
+    <!-- Main Layout Container -->
+    <main class="section" style="padding-top:10px;">
+        <div class="container">
+            <div class="docs-layout">
 
-    <footer class="footer-noir">
+                <!-- Left Sticky Sidebar Navigation -->
+                <aside class="docs-sidebar">
+                    <div class="docs-sidebar-header">
+                        <span>Directory Index</span>
+                        <span id="docCountBadge" style="background:rgba(124,58,237,0.1); color:var(--violet-primary); padding:2px 8px; border-radius:10px;">6 Topics</span>
+                    </div>
+                    <nav class="docs-nav-list" id="docsNav">
+                        <div class="loader-noir" style="padding:16px 0; font-size:0.8rem;">Loading index...</div>
+                    </nav>
+
+                    <div style="margin-top:24px; padding-top:16px; border-top:1px solid rgba(0,0,0,0.06);">
+                        <a href="INTEGRATION-GUIDE.html" class="docs-nav-item" style="color:var(--violet-primary); font-weight:700;">
+                            <span>API Integration Guide ↗</span>
+                        </a>
+                        <a href="index.html#order" class="docs-nav-item">
+                            <span>Configure New Build +</span>
+                        </a>
+                    </div>
+                </aside>
+
+                <!-- Right Content Stream -->
+                <div class="docs-content-stream">
+
+                    <!-- Search Filter Bar -->
+                    <div class="docs-search-bar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="docsSearchInput" placeholder="Filter documentation by topic, API method, queue token, or stack..." oninput="filterDocs(this.value)">
+                    </div>
+
+                    <!-- Dynamic Sections Container -->
+                    <div id="docsContent">
+                        <div class="loader-noir" style="padding:60px 0;">
+                            <div style="display:inline-block; width:28px; height:28px; border:3px solid rgba(124,58,237,0.2); border-top-color:var(--violet-primary); border-radius:50%; animation: spin 0.8s linear infinite; margin-bottom:12px;"></div>
+                            <div>Loading documentation modules...</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Universal Luxury Footer -->
+    <footer class="footer-frsion">
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin-bottom:var(--space-md);">CODIV</div>
-                    <p class="t-body" style="font-size:0.88rem;max-width:300px;">Premium web development and embedded system solutions. Built for growth.</p>
+                    <div class="footer-brand" style="display:flex; align-items:center; gap:10px;">
+                        <img src="logo-white.svg" alt="CODIV Logo" class="footer-brand-logo" width="28" height="28">
+                        <span>CODIV OS</span>
+                    </div>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); max-width:320px; line-height:1.65; margin-top:12px;">
+                        High-performance bespoke web systems, IoT telemetry, and cloud digital architectures engineered for scale.
+                    </p>
+                    <div class="footer-socials" style="margin-top:20px;">
+                        <a href="https://www.instagram.com/codiv.build?igsh=MWQxcHc1bHdqbHlueQ==" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                        <a href="https://x.com/codiv_build" target="_blank" rel="noopener noreferrer" class="social-link" title="X (Twitter)">
+                            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="https://youtube.com/@codiv_build?si=oKKtASlW7dvgdPfM" target="_blank" rel="noopener noreferrer" class="social-link" title="YouTube">
+                            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                    </div>
                 </div>
+
                 <div>
                     <div class="footer-heading">Navigation</div>
-                    <a class="footer-link" href="index.html">Home</a>
+                    <a class="footer-link" href="index.html#categories">Solutions</a>
+                    <a class="footer-link" href="index.html#order">Configure Order</a>
+                    <a class="footer-link" href="index.html#tracker">Track Order</a>
+                    <a class="footer-link" href="index.html#reviews">Reviews</a>
                     <a class="footer-link" href="portfolio.html">Portfolio</a>
-                    <a class="footer-link" href="faq.html">FAQ</a>
-                    <a class="footer-link" href="documentation.html">Docs</a>
                 </div>
+
                 <div>
-                    <div class="footer-heading">Support</div>
-                    <a class="footer-link" href="mailto:nivaaroma@gmail.com">Email Support</a>
+                    <div class="footer-heading">Resources</div>
+                    <a class="footer-link" href="documentation.html">Documentation</a>
                     <a class="footer-link" href="faq.html">FAQ</a>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Platform</div>
+                    <a class="footer-link" href="INTEGRATION-GUIDE.html">API Guide</a>
+                    <a class="footer-link" href="analytics.html">Analytics</a>
+                    <a class="footer-link" href="admin.html">Admin Console</a>
                 </div>
             </div>
+
             <div class="footer-bottom">
-                <span class="footer-copy">© 2024 CODIV. All rights reserved.</span>
-                <span class="footer-copy">01 / End</span>
+                <span>&copy; 2026 CODIV OS. All rights reserved.</span>
+                <span>Crafted with Codiv Glassmorphism &amp; High-Performance Architecture</span>
             </div>
         </div>
     </footer>
 
-    <div id="adminModal" class="modal-noir">
-        <div class="modal-box" style="max-width:800px;">
+    <!-- Admin Manage Docs Modal (Frosted Glass) -->
+    <div id="adminModal" class="modal-noir" onclick="if(event.target === this) closeAdminModal()">
+        <div class="modal-box" style="max-width:720px;">
             <div class="modal-header">
-                <h2 class="t-title" style="font-size:1.3rem;">Manage Documentation</h2>
-                <button class="modal-close" onclick="document.getElementById('adminModal').classList.remove('active')">✕</button>
+                <h2 class="t-title" style="font-size:1.25rem;">Manage Documentation Modules</h2>
+                <button class="modal-close" onclick="closeAdminModal()">✕</button>
             </div>
-
-            <form id="adminForm" onsubmit="saveDoc(event)" style="border:1px solid var(--border);padding:var(--space-xl);margin-bottom:var(--space-2xl);">
+            <form id="adminForm" class="admin-form-noir" onsubmit="saveDoc(event)">
                 <input type="hidden" id="docId">
-                <div style="display:flex;gap:var(--space-lg);flex-wrap:wrap;">
-                    <div class="form-group" style="flex:3;min-width:220px;">
-                        <label class="form-label">Section Title</label>
-                        <input type="text" id="docTitle" class="form-input-boxed" required placeholder="e.g. Getting Started">
+                <div style="display:grid; grid-template-columns:3fr 1fr; gap:14px; margin-bottom:6px;">
+                    <div class="form-group">
+                        <label class="form-label">Module Title</label>
+                        <input type="text" id="docTitle" class="form-input-boxed" required placeholder="e.g. Architecture &amp; Tech Stack">
                     </div>
-                    <div class="form-group" style="flex:1;min-width:100px;">
-                        <label class="form-label">Order (Number)</label>
-                        <input type="number" id="docOrder" class="form-input-boxed" required placeholder="1">
+                    <div class="form-group">
+                        <label class="form-label">Display Order</label>
+                        <input type="number" id="docOrder" class="form-input-boxed" value="1">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Content (HTML supported)</label>
-                    <textarea id="docBody" class="form-input-boxed" rows="6" required placeholder="<p>Write your content here...</p>"></textarea>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label class="form-label">Module Content (HTML / Text / Code Blocks)</label>
+                    <textarea id="docBody" class="form-input-boxed" required rows="6" placeholder="Enter structured module content..."></textarea>
                 </div>
-                <div style="display:flex;gap:var(--space-sm);">
-                    <button type="submit" class="btn btn-primary" id="saveBtn">Save Section</button>
-                    <button type="button" class="btn btn-outline" onclick="document.getElementById('adminForm').reset(); document.getElementById('docId').value='';">Clear</button>
+                <div style="display:flex; gap:10px; margin-bottom:18px;">
+                    <button type="submit" class="btn btn-violet" style="flex:1;" id="saveBtn">Save Module</button>
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetForm()">Clear Form</button>
                 </div>
             </form>
-
-            <div class="t-label" style="margin-bottom:var(--space-md);">Existing Sections</div>
-            <div id="adminDocList"></div>
+            <div class="t-label" style="margin-bottom:10px; font-weight:700;">Existing Database Modules</div>
+            <div id="adminDocList" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </div>
 
+    <!-- Firebase & Dynamic Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyBhFr5Iyf7ta7kYAsFyvh6GKhv3fVWkp9E",
             authDomain: "chat-bot-f4f63.firebaseapp.com",
             databaseURL: "https://chat-bot-f4f63-default-rtdb.firebaseio.com",
-            projectId: "chat-bot-f4f63"
+            projectId: "chat-bot-f4f63",
+            storageBucket: "chat-bot-f4f63.firebasestorage.app",
+            messagingSenderId: "1022141991241",
+            appId: "1:1022141991241:web:c5ada82b21e5227d01f298"
         };
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.database();
 
+        let isAdmin = false;
         let allDocs = [];
 
+        // Comprehensive Default Documentation Blueprint
+        const defaultDocs = [
+            {
+                id: 'def-1',
+                order: 1,
+                title: "What is CODIV ?",
+                content: `
+                    <p>CODIV is a bespoke web engineering and hardware telemetry studio specialized in high-performance digital architectures, e-commerce engines, and real-time dashboard systems.</p>
+                    <p>Unlike generic website builders, every system engineered at CODIV is built from the ground up to deliver sub-millisecond DOM rendering, fluid tactile interactions, and robust zero-dependency client code.</p>
+                    <div class="doc-callout">
+                        <strong>Core Philosophy:</strong> Pure vanilla execution, zero bloated dependencies, and tactile visual elegance engineered for high conversion and low server overhead.
+                    </div>
+                `
+            },
+            {
+                id: 'def-2',
+                order: 2,
+                title: "Architecture & Design System",
+                content: `
+                    <p>CODIV OS combines high-efficiency client-side WebGL canvas physics with an advanced Frosted Glassmorphism design system tailored for modern enterprise and hardware portals.</p>
+                    <ul>
+                        <li><strong>Rendering Pipeline:</strong> Native ES6+ JavaScript modules with decoupled requestAnimationFrame render loops.</li>
+                        <li><strong>Frosted Glass Engine:</strong> Multi-layered backdrop-filters with 24px-28px gaussian blurs and custom CSS custom properties (tokens).</li>
+                        <li><strong>Tactile Pointer:</strong> Custom cursor physics engine providing sub-pixel responsive tracking and contextual ring labels.</li>
+                    </ul>
+                    <div class="code-box-header"><span>CSS Design Token Core</span><button class="copy-code-btn" onclick="copySnippet(this)">Copy</button></div>
+                    <pre class="code-box-pre"><code>:root {
+  --bg-primary: #f4f1ea;
+  --text-primary: #121214;
+  --violet-primary: #7c3aed;
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-border: 1.5px solid rgba(255, 255, 255, 0.95);
+  --glass-blur: blur(28px) saturate(190%);
+}</code></pre>
+                `
+            },
+            {
+                id: 'def-3',
+                order: 3,
+                title: "Queue Locking & Token System",
+                content: `
+                    <p>To ensure uncompromising engineering focus, CODIV operates on an active sprint queue model. Clients lock in our dedicated engineering bandwidth with a nominal queue token.</p>
+                    <ul>
+                        <li><strong>Standard Queue (₹99):</strong> Locks sprint scheduling within our standard production cycle (2 to 4 business days).</li>
+                        <li><strong>Priority Sprint Queue (₹199):</strong> Escalates your build to our expedited priority pipeline with 24-hour turnaround milestones.</li>
+                        <li><strong>100% Invoice Credit:</strong> Your deposit token is fully credited against your final project settlement invoice upon completion.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'def-4',
+                order: 4,
+                title: "Staging Preview & Verification Flow",
+                content: `
+                    <p>Every active project progresses through our transparent 4-stage telemetry pipeline, tracked in real-time via the client portal:</p>
+                    <ol>
+                        <li><strong>Queued:</strong> Sprint capacity locked; requirements schema analyzed.</li>
+                        <li><strong>Developing:</strong> Full-stack architectural engineering and database structuring.</li>
+                        <li><strong>Staging Ready:</strong> Private staging deployment hosted on a secure preview link accessible in the client inspector window.</li>
+                        <li><strong>Completed:</strong> Final verification approved; production ZIP archives unlocked and deployed to live production servers.</li>
+                    </ol>
+                    <div class="doc-callout">
+                        <strong>Preview Security:</strong> Private staging builds are authenticated with dynamic preview tokens to prevent unauthorized scraping or leaks prior to public launch.
+                    </div>
+                `
+            },
+            {
+                id: 'def-5',
+                order: 5,
+                title: "Production Deployment & Hosting",
+                content: `
+                    <p>CODIV projects are engineered to deploy frictionlessly on leading cloud edge networks, static hosting platforms, and custom server infrastructure:</p>
+                    <ul>
+                        <li><strong>Cloudflare Pages &amp; Vercel:</strong> Global edge CDN delivery with automated Git CI/CD and zero-cold-start execution.</li>
+                        <li><strong>Custom Linux VPS (Ubuntu / Debian / Nginx):</strong> Enterprise configurations with optimized gzip/brotli compression and HTTPS SSL automation via Let's Encrypt.</li>
+                        <li><strong>Standalone Source Bundle:</strong> Clean, portable, human-readable HTML/CSS/JS source archive with zero npm lock-in.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'def-6',
+                order: 6,
+                title: "Hardware Telemetry & IoT Integration",
+                content: `
+                    <p>Connect embedded microcontrollers (ESP32, Raspberry Pi, STM32, Arduino) to custom CODIV telemetry dashboards using real-time WebSockets or secure REST JSON webhooks:</p>
+                    <div class="code-box-header"><span>ESP32 / IoT Telemetry Dispatch (C++ / Arduino)</span><button class="copy-code-btn" onclick="copySnippet(this)">Copy</button></div>
+                    <pre class="code-box-pre"><code>HTTPClient http;
+http.begin("https://chat-bot-f4f63-default-rtdb.firebaseio.com/telemetry.json");
+http.addHeader("Content-Type", "application/json");
+String payload = "{\"node_id\":\"ESP32_01\",\"temp\":24.6,\"uptime\":millis()}";
+int httpResponseCode = http.POST(payload);
+http.end();</code></pre>
+                `
+            }
+        ];
+
+        // Auth state handler
         auth.onAuthStateChanged((user) => {
+            const emailEl = document.getElementById('userEmail');
+            const userInfo = document.getElementById('userInfo');
+            const orderBtn = document.getElementById('orderNavBtn');
+            const admBtn = document.getElementById('adminBtn');
+
             if (user) {
-                db.ref('admins/' + user.uid).once('value').then((snap) => {
-                    if (snap.exists()) document.getElementById('adminBtn').style.display = 'inline-flex';
+                let userName = user.displayName;
+                if (!userName && user.email) {
+                    const handle = user.email.split('@')[0];
+                    userName = handle.replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                }
+                if (emailEl) emailEl.textContent = userName || 'Profile';
+                if (userInfo) userInfo.style.display = 'inline-flex';
+                if (orderBtn) orderBtn.style.display = 'none';
+
+                db.ref('admins/' + user.uid).once('value')
+                .then((snapshot) => {
+                    if (snapshot.exists()) {
+                        isAdmin = true;
+                        if (admBtn) admBtn.style.display = 'inline-flex';
+                    } else {
+                        isAdmin = false;
+                        if (admBtn) admBtn.style.display = 'none';
+                    }
+                }).catch(() => {
+                    isAdmin = false;
+                    if (admBtn) admBtn.style.display = 'none';
                 });
+            } else {
+                isAdmin = false;
+                if (admBtn) admBtn.style.display = 'none';
+                if (userInfo) userInfo.style.display = 'none';
+                if (orderBtn) orderBtn.style.display = 'inline-flex';
             }
         });
 
-        db.ref('documentation/items').on('value', (snapshot) => {
-            allDocs = [];
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-                for (let key in data) { allDocs.push({ id: key, ...data[key] }); }
-                allDocs.sort((a, b) => (a.order || 0) - (b.order || 0));
-            }
-            renderDocs();
-            if (document.getElementById('adminModal').classList.contains('active')) renderAdminList();
-        });
+        function toggleMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.toggle('active');
+        }
+        function closeMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.remove('active');
+        }
+        // Standard OS Pointer enabled
+        window.attachCursorTriggers = function() {};
 
-        function renderDocs() {
-            const nav = document.getElementById('docsNav');
-            const content = document.getElementById('docsContent');
-            nav.innerHTML = ''; content.innerHTML = '';
+        // Load Documentation Modules from Firebase path 'documentation/items'
+        function loadDocs() {
+            db.ref('documentation/items').on('value', (snapshot) => {
+                allDocs = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    for (let id in data) {
+                        allDocs.push({ id, ...data[id] });
+                    }
+                    allDocs.sort((a, b) => (parseInt(a.order) || 0) - (parseInt(b.order) || 0));
+                }
 
-            if (allDocs.length === 0) {
-                content.innerHTML = '<p style="color:var(--text-muted);">Documentation is currently empty.</p>';
-                return;
-            }
+                // If only 1 custom module exists in DB, merge with foundational blueprint
+                if (allDocs.length <= 1) {
+                    const existingTitles = new Set(allDocs.map(d => d.title.toLowerCase().trim()));
+                    defaultDocs.forEach(def => {
+                        if (!existingTitles.has(def.title.toLowerCase().trim())) {
+                            allDocs.push(def);
+                        }
+                    });
+                    allDocs.sort((a, b) => (parseInt(a.order) || 0) - (parseInt(b.order) || 0));
+                }
 
-            allDocs.forEach((doc, index) => {
-                const safeId = doc.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                nav.innerHTML += `<a href="#${safeId}"><span class="idx">${String(index + 1).padStart(2, '0')}</span> ${doc.title}</a>`;
-                content.innerHTML += `
-                    <section class="doc-section" id="${safeId}">
-                        <div class="t-label" style="margin-bottom:var(--space-md);">${String(index + 1).padStart(2, '0')} / Section</div>
-                        <h2>${doc.title}</h2>
-                        <div class="doc-body">${doc.content}</div>
-                    </section>`;
+                renderDocs(allDocs);
+                if (isAdmin) renderAdminList();
+            }, (err) => {
+                console.warn("Firebase docs listener fallback:", err);
+                allDocs = [...defaultDocs];
+                renderDocs(allDocs);
             });
         }
 
-        function renderAdminList() {
-            const list = document.getElementById('adminDocList');
-            list.innerHTML = '';
-            if (allDocs.length === 0) {
-                list.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No sections saved yet.</p>';
+        function renderDocs(docsList) {
+            const nav = document.getElementById('docsNav');
+            const content = document.getElementById('docsContent');
+            const countBadge = document.getElementById('docCountBadge');
+
+            if (!nav || !content) return;
+
+            if (docsList.length === 0) {
+                content.innerHTML = '<div class="loader-noir">No matching documentation modules found.</div>';
                 return;
             }
-            allDocs.forEach(doc => {
-                list.innerHTML += `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-md) 0;border-bottom:1px solid var(--border);gap:var(--space-sm);">
-                        <span style="color:var(--text-primary);font-size:0.9rem;"><span class="text-muted">[${doc.order}]</span> ${doc.title}</span>
-                        <div style="display:flex;gap:var(--space-sm);flex-shrink:0;">
-                            <button onclick="editDoc('${doc.id}')" class="btn btn-ghost btn-sm" style="color:var(--text-secondary);">Edit</button>
-                            <button onclick="deleteDoc('${doc.id}')" class="btn btn-danger btn-sm">Delete</button>
-                        </div>
-                    </div>`;
+
+            if (countBadge) countBadge.textContent = docsList.length + ' Topics';
+
+            nav.innerHTML = docsList.map((doc, idx) => {
+                const safeId = (doc.title || 'topic').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                const num = String(idx + 1).padStart(2, '0');
+                const activeClass = idx === 0 ? 'active' : '';
+                return `
+                <a href="#${safeId}" class="docs-nav-item ${activeClass}" onclick="setActiveNav(this)">
+                    <span class="nav-idx">${num}</span>
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${doc.title}</span>
+                </a>`;
+            }).join('');
+
+            content.innerHTML = docsList.map((doc, idx) => {
+                const safeId = (doc.title || 'topic').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                const num = String(idx + 1).padStart(2, '0');
+                const body = doc.content || '<p>Detailed module content currently being compiled.</p>';
+
+                return `
+                <section class="docs-card" id="${safeId}">
+                    <div class="doc-section-num">${num} // SYSTEM MODULE</div>
+                    <h2 class="doc-title">${doc.title}</h2>
+                    <div class="doc-body-text">${body}</div>
+                </section>`;
+            }).join('');
+
+            if (window.attachCursorTriggers) {
+                window.attachCursorTriggers();
+            }
+        }
+
+        function setActiveNav(el) {
+            document.querySelectorAll('.docs-nav-item').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function filterDocs(query) {
+            const q = (query || '').toLowerCase().trim();
+            if (!q) {
+                renderDocs(allDocs);
+                return;
+            }
+            const filtered = allDocs.filter(d => {
+                const title = (d.title || '').toLowerCase();
+                const content = (d.content || '').toLowerCase();
+                return title.includes(q) || content.includes(q);
             });
+            renderDocs(filtered);
+        }
+
+        function copySnippet(btn) {
+            const pre = btn.parentElement.nextElementSibling;
+            if (pre) {
+                navigator.clipboard.writeText(pre.innerText).then(() => {
+                    const orig = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => { btn.textContent = orig; }, 2000);
+                });
+            }
+        }
+
+        function openAdminModal() {
+            const m = document.getElementById('adminModal');
+            if (m) m.classList.add('active');
+            renderAdminList();
+        }
+        function closeAdminModal() {
+            const m = document.getElementById('adminModal');
+            if (m) m.classList.remove('active');
         }
 
         async function saveDoc(e) {
             e.preventDefault();
-            const id = document.getElementById('docId').value;
-            const data = {
+            const id = document.getElementById('docId').value.trim();
+            const docData = {
                 title: document.getElementById('docTitle').value.trim(),
                 order: parseInt(document.getElementById('docOrder').value) || 0,
                 content: document.getElementById('docBody').value.trim()
             };
-            const btn = document.getElementById('saveBtn'); btn.textContent = 'Saving...'; btn.disabled = true;
+
+            const btn = document.getElementById('saveBtn');
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+
             try {
-                if (id) await db.ref('documentation/items/' + id).update(data);
-                else await db.ref('documentation/items').push(data);
-                document.getElementById('adminForm').reset();
-                document.getElementById('docId').value = '';
-            } catch (err) { alert(err.message); }
-            finally { btn.textContent = 'Save Section'; btn.disabled = false; }
+                if (id) {
+                    await db.ref('documentation/items/' + id).update(docData);
+                } else {
+                    await db.ref('documentation/items').push(docData);
+                }
+                resetForm();
+                closeAdminModal();
+            } catch (err) {
+                alert("Error saving documentation module: " + err.message);
+            } finally {
+                btn.textContent = 'Save Module';
+                btn.disabled = false;
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('docId').value = '';
+            document.getElementById('adminForm').reset();
+            document.getElementById('saveBtn').textContent = 'Save Module';
         }
 
         function editDoc(id) {
-            const doc = allDocs.find(d => d.id === id);
-            if (!doc) return;
-            document.getElementById('docId').value = doc.id;
-            document.getElementById('docTitle').value = doc.title;
-            document.getElementById('docOrder').value = doc.order;
-            document.getElementById('docBody').value = doc.content;
+            const item = allDocs.find(d => d.id === id);
+            if (!item) return;
+            document.getElementById('docId').value = id;
+            document.getElementById('docTitle').value = item.title || '';
+            document.getElementById('docOrder').value = item.order || 1;
+            document.getElementById('docBody').value = item.content || '';
+            document.getElementById('saveBtn').textContent = 'Update Module';
         }
 
         async function deleteDoc(id) {
-            if (confirm("Delete this documentation section?")) {
-                await db.ref('documentation/items/' + id).remove();
+            if (confirm('Delete this documentation module from the live database?')) {
+                try {
+                    await db.ref('documentation/items/' + id).remove();
+                } catch (err) {
+                    alert("Error deleting documentation module: " + err.message);
+                }
             }
         }
 
-        /* ── SHARED UI JS ── */
-        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); document.getElementById('hamburger').classList.toggle('open'); }
-        function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); }
+        function renderAdminList() {
+            const list = document.getElementById('adminDocList');
+            if (!list) return;
+            list.innerHTML = allDocs.map(d => `
+                <div style="background:rgba(255,255,255,0.7); border:1px solid rgba(0,0,0,0.06); border-radius:var(--radius-sm); padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="font-size:0.88rem; font-weight:600; max-width:440px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary);">${d.title}</div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button class="btn btn-outline btn-sm" onclick="editDoc('${d.id}')">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteDoc('${d.id}')">Delete</button>
+                    </div>
+                </div>`).join('');
+        }
 
-        document.addEventListener('click', function (e) {
-            const nav = document.querySelector('.nav-editorial');
-            if (nav && !nav.contains(e.target) && !document.getElementById('mobileMenu').contains(e.target) && document.getElementById('mobileMenu').classList.contains('open')) closeMobileMenu();
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('adminModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('active'); });
-
-            window.addEventListener('scroll', () => {
-                const nav = document.getElementById('mainNav');
-                if (window.scrollY > 50) nav.classList.add('nav-scrolled');
-                else nav.classList.remove('nav-scrolled');
-            });
-
-            const revealObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('revealed'); });
-            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-            if (window.matchMedia('(pointer: fine)').matches) {
-                const dot = document.getElementById('cursorDot');
-                const ring = document.getElementById('cursorRing');
-                let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-                let ringX = mouseX, ringY = mouseY;
-
-                window.addEventListener('mousemove', (e) => {
-                    mouseX = e.clientX; mouseY = e.clientY;
-                    if (dot) { dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px'; }
-                });
-
-                window.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
-                window.addEventListener('mouseup', () => document.body.classList.remove('cursor-click'));
-
-                function updateCursorRing() {
-                    ringX += (mouseX - ringX) * 0.18;
-                    ringY += (mouseY - ringY) * 0.18;
-                    if (ring) { ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px'; }
-                    requestAnimationFrame(updateCursorRing);
-                }
-                updateCursorRing();
-
-                document.querySelectorAll('a, button, [onclick]').forEach(el => {
-                    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-                    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-                });
-            }
-        });
+        // Initialize on load
+        loadDocs();
     </script>
 </body>
 </html>

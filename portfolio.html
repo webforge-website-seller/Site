@@ -3,282 +3,362 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Codiv — Portfolio & Case Studies</title>
-    <meta name="description" content="Explore Codiv's portfolio of premium websites, IoT dashboards, and custom digital solutions.">
-    <link rel="stylesheet" href="styles.css">
-    <!-- Favicon & Search Engine Icons -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Portfolio & Case Studies — CODIV OS</title>
+    <meta name="description" content="Explore Codiv's portfolio of premium websites, IoT dashboards, and bespoke digital architectures.">
+    <link rel="stylesheet" href="css/frsion.css">
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/svg+xml" href="logo-bw.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#08080a">
+    <meta name="theme-color" content="#f4f1ea">
+
     <style>
-        /* Portfolio-specific styles */
-        .portfolio-hero-noir {
-            padding: calc(var(--nav-height) + var(--space-4xl)) 0 var(--space-3xl);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .filters-noir {
-            display: flex;
-            gap: var(--space-sm);
-            flex-wrap: wrap;
-            margin: var(--space-2xl) 0 var(--space-3xl);
-        }
-
-        .filter-btn-noir {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 8px 20px;
-            font-family: var(--font-mono);
-            font-size: 0.68rem;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            cursor: pointer;
-            transition: all var(--duration-fast);
-        }
-        .filter-btn-noir:hover {
-            border-color: var(--border-hover);
-            color: var(--text-secondary);
-        }
-        .filter-btn-noir.active {
-            background: var(--text-primary);
-            color: var(--bg-primary);
-            border-color: var(--text-primary);
-        }
-
-        .portfolio-grid-noir {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-            gap: 1px;
-            background: var(--border);
-            margin-bottom: var(--space-4xl);
-        }
-
-        .portfolio-card-noir {
-            background: var(--bg-primary);
-            display: flex;
-            flex-direction: column;
-            transition: background var(--duration-fast);
-        }
-        .portfolio-card-noir:hover {
-            background: var(--bg-secondary);
-        }
-        .portfolio-card-noir:hover .portfolio-img-noir {
-            transform: scale(1.03);
-        }
-        .portfolio-card-noir:hover .port-arrow {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .portfolio-img-wrap {
-            width: 100%;
-            height: 220px;
-            overflow: hidden;
+        /* Portfolio Specific Luxury Overrides */
+        .portfolio-hero-slab {
+            padding: calc(var(--nav-height) + 48px) 0 40px;
             position: relative;
         }
 
-        .portfolio-img-noir {
+        .stats-pill-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .stat-mini-pill {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-full);
+            padding: 8px 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+            font-size: 0.84rem;
+        }
+
+        .stat-mini-pill strong {
+            color: var(--violet-primary);
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+        }
+
+        .card-image-wrap {
+            height: 240px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(230, 226, 218, 0.6), rgba(244, 241, 234, 0.9));
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card-image-wrap img {
             width: 100%;
             height: 100%;
-            background-size: cover;
-            background-position: center;
-            transition: transform 0.6s var(--ease-out);
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .portfolio-content-noir {
-            padding: var(--space-xl);
-            flex-grow: 1;
+        .portfolio-card-noir:hover .card-image-wrap img {
+            transform: scale(1.05);
+        }
+
+        .card-badge-floating {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(18, 18, 20, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 2;
+        }
+
+        .card-status-floating {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: var(--radius-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            z-index: 2;
+        }
+
+        .live-dot-pulse {
+            width: 7px;
+            height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .card-body-wrap {
+            padding: 24px;
             display: flex;
             flex-direction: column;
+            flex: 1;
         }
 
-        .portfolio-tag-noir {
-            display: inline-block;
-            font-family: var(--font-mono);
-            font-size: 0.62rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            padding: 4px 10px;
-            margin-bottom: var(--space-md);
-            width: fit-content;
-        }
-        .tag-ecommerce  { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
-        .tag-healthcare { background: var(--success-soft); color: var(--success); border: 1px solid rgba(34,197,94,0.2); }
-        .tag-gaming     { background: rgba(168,85,247,0.08); color: #a855f7; border: 1px solid rgba(168,85,247,0.2); }
-        .tag-corporate  { background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(234,179,8,0.2); }
-        .tag-custom     { background: rgba(236,72,153,0.08); color: #ec4899; border: 1px solid rgba(236,72,153,0.2); }
-
-        .portfolio-content-noir h3 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin-bottom: var(--space-sm);
+        .card-title-text {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
             color: var(--text-primary);
-        }
-        .portfolio-content-noir p {
-            color: var(--text-secondary);
-            font-size: 0.88rem;
-            line-height: 1.6;
-            flex-grow: 1;
-            margin-bottom: var(--space-lg);
-        }
-
-        .port-link-noir {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            color: var(--text-muted);
-            text-decoration: none;
-            font-family: var(--font-mono);
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
+            line-height: 1.35;
+            margin-bottom: 10px;
+            letter-spacing: -0.01em;
             transition: color var(--duration-fast);
         }
-        .port-link-noir:hover { color: var(--text-primary); }
 
-        .port-arrow {
-            opacity: 0;
-            transform: translateX(-8px);
-            transition: all var(--duration-fast) var(--ease-out);
+        .portfolio-card-noir:hover .card-title-text {
+            color: var(--violet-primary);
         }
 
-        .loader-noir {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: var(--space-4xl);
-            color: var(--text-muted);
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            background: var(--bg-primary);
+        .card-desc-text {
+            font-size: 0.88rem;
+            line-height: 1.62;
+            color: var(--text-secondary);
+            margin-bottom: 22px;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
-        /* Gradient classes for placeholder images */
-        .img-1 { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); }
-        .img-2 { background: linear-gradient(135deg, #0d0d0d, #1a1a2e, #2d2d3d); }
-        .img-3 { background: linear-gradient(135deg, #1e1e2e, #2d1b69, #1a1a2e); }
-        .img-4 { background: linear-gradient(135deg, #2d1b1b, #1a1a2e, #0d0d0d); }
-        .img-5 { background: linear-gradient(135deg, #0f0c29, #1a1a2e, #24243e); }
-        .img-6 { background: linear-gradient(135deg, #1a1a0e, #2d2d1b, #1a1a2e); }
-
-        /* Admin Modal */
-        .admin-form-noir {
-            display: grid;
-            gap: var(--space-md);
-            margin-bottom: var(--space-xl);
-            padding: var(--space-xl);
-            border: 1px solid var(--border);
-        }
-        .admin-form-noir .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: var(--space-md);
-        }
-        .admin-list-noir {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-sm);
-        }
-        .admin-item-noir {
+        .card-footer-action {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: var(--space-md);
-            border: 1px solid var(--border);
-            transition: border-color var(--duration-fast);
+            padding-top: 14px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
         }
-        .admin-item-noir:hover { border-color: var(--border-hover); }
-        .admin-item-actions { display: flex; gap: var(--space-xs); }
 
-        @media (max-width: 768px) {
-            .portfolio-grid-noir { grid-template-columns: 1fr; }
-            .admin-form-noir .form-grid-2 { grid-template-columns: 1fr; }
+        .card-view-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--violet-primary);
+            font-weight: 600;
+            transition: transform var(--duration-fast), color var(--duration-fast);
+        }
+
+        .portfolio-card-noir:hover .card-view-btn {
+            transform: translateX(4px);
+            color: var(--text-primary);
+        }
+
+        /* Admin Manage Box */
+        .admin-form-noir {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .admin-list-noir {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .admin-item-noir {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
     </style>
 </head>
 <body>
 
-    <!-- Ultra-Premium Custom Cursor -->
-    <div class="cursor-dot" id="cursorDot"></div>
-    <div class="cursor-ring" id="cursorRing"><span class="cursor-text" id="cursorText"></span></div>
 
-    <!-- Navigation -->
-    <nav class="nav-editorial">
+    <!-- Top Fixed Control Center -->
+    <nav class="nav-editorial" id="mainNav">
         <div class="nav-inner">
-            <a href="index.html" class="nav-logo">CODIV</a>
-            <ul class="nav-links">
+            <a href="index.html" class="nav-logo">
+                <img src="logo-bw.svg" alt="CODIV Logo" class="nav-logo-icon" width="28" height="28">
+                <span>CODIV</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
                 <li><a class="nav-link" href="index.html">Home</a></li>
                 <li><a class="nav-link" href="index.html#categories">Categories</a></li>
-                <li><a class="nav-link active">Portfolio</a></li>
+                <li><a class="nav-link" href="index.html#order">Order</a></li>
+                <li><a class="nav-link" href="index.html#tracker">Track</a></li>
+                <li><a class="nav-link active" href="portfolio.html">Portfolio</a></li>
                 <li><a class="nav-link" href="faq.html">FAQ</a></li>
             </ul>
-            <div class="nav-auth">
-                <button id="adminBtn" class="btn btn-warning btn-sm" onclick="openAdminModal()" style="display:none;">Manage</button>
-                <a href="index.html" class="btn btn-outline btn-sm">Order Now</a>
+            <div class="nav-auth" id="navAuthSection">
+                <button id="adminBtn" class="btn btn-warning btn-sm" onclick="openAdminModal()" style="display:none; margin-right:8px;">Manage</button>
+                <a href="index.html#order" id="orderNavBtn" class="btn btn-dark-pill btn-sm">Order Now</a>
+                <div id="userInfo" class="hidden" style="display:none; align-items:center; gap:12px;">
+                    <a href="profile.html" class="nav-link" style="font-weight:600;"><span class="user-email" id="userEmail"></span></a>
+                    <button class="btn btn-danger btn-sm" onclick="auth.signOut().then(() => location.reload())">Logout</button>
+                </div>
             </div>
+            <button class="hamburger-noir" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
         </div>
     </nav>
 
-    <!-- Hero -->
-    <header class="portfolio-hero-noir">
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu-drawer" id="mobileMenu" onclick="closeMobileMenu()">
+        <a href="index.html" onclick="closeMobileMenu()">Home</a>
+        <a href="index.html#categories" onclick="closeMobileMenu()">Solutions</a>
+        <a href="index.html#order" onclick="closeMobileMenu()">Order</a>
+        <a href="index.html#tracker" onclick="closeMobileMenu()">Track</a>
+        <a href="portfolio.html" onclick="closeMobileMenu()">Portfolio</a>
+        <a href="faq.html" onclick="closeMobileMenu()">FAQ</a>
+        <a href="documentation.html" onclick="closeMobileMenu()">Docs</a>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="portfolio-hero-slab">
         <div class="container">
-            <div class="section-num reveal">Portfolio / Case Studies</div>
-            <h1 class="t-display reveal reveal-delay-1" style="margin-bottom:var(--space-lg);">Digital<br>Masterpieces</h1>
-            <p class="t-subtitle reveal reveal-delay-2" style="max-width:560px;">A curated selection of recent projects — from high-converting stores to embedded system dashboards.</p>
+            <div class="section-num" style="margin-bottom:8px;">01 // CASE STUDIES &amp; ARCHITECTURES</div>
+            <h1 class="t-display">Digital<br>Masterpieces</h1>
+            <p class="t-subtitle" style="max-width:680px;">
+                A curated showcase of live digital architectures, bespoke e-commerce engines, and high-performance telemetry platforms engineered by CODIV.
+            </p>
+
+            <div class="stats-pill-row">
+                <div class="stat-mini-pill">
+                    <strong>100%</strong> Live Deployments
+                </div>
+                <div class="stat-mini-pill">
+                    <strong>99.9%</strong> Verified Architecture
+                </div>
+                <div class="stat-mini-pill">
+                    <strong>Realtime</strong> Telemetry &amp; Speed
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Filters & Grid -->
-    <section class="section" style="padding-top:0;">
+    <!-- Filters & Portfolio Showcase Grid -->
+    <section class="section" style="padding-top:16px;">
         <div class="container">
-            <div class="filters-noir reveal">
+            <div class="filters-noir">
                 <button class="filter-btn-noir active" onclick="filterSelection('all')">All Works</button>
                 <button class="filter-btn-noir" onclick="filterSelection('ecommerce')">E-Commerce</button>
                 <button class="filter-btn-noir" onclick="filterSelection('healthcare')">Healthcare</button>
                 <button class="filter-btn-noir" onclick="filterSelection('gaming')">Gaming</button>
                 <button class="filter-btn-noir" onclick="filterSelection('corporate')">Corporate</button>
-                <button class="filter-btn-noir" onclick="filterSelection('custom')">Custom</button>
+                <button class="filter-btn-noir" onclick="filterSelection('custom')">Custom SaaS</button>
             </div>
 
-            <div class="portfolio-grid-noir reveal" id="portfolioGrid">
-                <div class="loader-noir">Loading projects...</div>
+            <div class="portfolio-grid-noir" id="portfolioGrid">
+                <div class="loader-noir" style="grid-column: 1/-1;">
+                    <div style="display:inline-block; width:28px; height:28px; border:3px solid rgba(124,58,237,0.2); border-top-color:var(--violet-primary); border-radius:50%; animation: spin 0.8s linear infinite; margin-bottom:12px;"></div>
+                    <div>Loading live projects from database...</div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="footer-noir">
+    <!-- Universal Luxury Footer -->
+    <footer class="footer-frsion">
         <div class="container">
-            <div class="footer-bottom">
-                <span class="footer-copy">© 2024 CODIV. All rights reserved.</span>
-                <div style="display:flex;gap:var(--space-lg);">
-                    <a href="index.html" class="footer-link" style="padding:0;">Home</a>
-                    <a href="documentation.html" class="footer-link" style="padding:0;">Docs</a>
-                    <a href="faq.html" class="footer-link" style="padding:0;">FAQ</a>
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand" style="display:flex; align-items:center; gap:10px;">
+                        <img src="logo-white.svg" alt="CODIV Logo" class="footer-brand-logo" width="28" height="28">
+                        <span>CODIV OS</span>
+                    </div>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); max-width:320px; line-height:1.65; margin-top:12px;">
+                        High-performance bespoke web systems, IoT telemetry, and cloud digital architectures engineered for scale.
+                    </p>
+                    <div class="footer-socials" style="margin-top:20px;">
+                        <a href="https://www.instagram.com/codiv.build?igsh=MWQxcHc1bHdqbHlueQ==" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                        <a href="https://x.com/codiv_build" target="_blank" rel="noopener noreferrer" class="social-link" title="X (Twitter)">
+                            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="https://youtube.com/@codiv_build?si=oKKtASlW7dvgdPfM" target="_blank" rel="noopener noreferrer" class="social-link" title="YouTube">
+                            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                    </div>
                 </div>
+
+                <div>
+                    <div class="footer-heading">Navigation</div>
+                    <a class="footer-link" href="index.html#categories">Solutions</a>
+                    <a class="footer-link" href="index.html#order">Configure Order</a>
+                    <a class="footer-link" href="index.html#tracker">Track Order</a>
+                    <a class="footer-link" href="index.html#reviews">Reviews</a>
+                    <a class="footer-link" href="portfolio.html">Portfolio</a>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Resources</div>
+                    <a class="footer-link" href="documentation.html">Documentation</a>
+                    <a class="footer-link" href="faq.html">FAQ</a>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Platform</div>
+                    <a class="footer-link" href="INTEGRATION-GUIDE.html">API Guide</a>
+                    <a class="footer-link" href="analytics.html">Analytics</a>
+                    <a class="footer-link" href="admin.html">Admin Console</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 CODIV OS. All rights reserved.</span>
+                <span>Crafted with Codiv Glassmorphism &amp; High-Performance Architecture</span>
             </div>
         </div>
     </footer>
 
-    <!-- Admin Modal -->
-    <div id="adminModal" class="modal-noir">
-        <div class="modal-box" style="max-width:700px;">
+    <!-- Admin Manage Modal (Frosted Glass) -->
+    <div id="adminModal" class="modal-noir" onclick="if(event.target === this) closeAdminModal()">
+        <div class="modal-box" style="max-width:720px;">
             <div class="modal-header">
-                <h2 class="t-title" style="font-size:1.2rem;">Manage Portfolio</h2>
+                <h2 class="t-title" style="font-size:1.25rem;">Manage Portfolio Showcases</h2>
                 <button class="modal-close" onclick="closeAdminModal()">✕</button>
             </div>
             <form id="adminForm" class="admin-form-noir" onsubmit="saveProject(event)">
                 <input type="hidden" id="projectId">
-                <div class="form-grid-2">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:4px;">
                     <div class="form-group">
                         <label class="form-label">Project Title</label>
                         <input type="text" id="projTitle" class="form-input-boxed" required placeholder="e.g. NeoKicks Store">
@@ -294,31 +374,31 @@
                         </select>
                     </div>
                 </div>
-                <div class="form-group">
+                <div class="form-group" style="margin-bottom:4px;">
                     <label class="form-label">Description</label>
-                    <textarea id="projDesc" class="form-input-boxed" required rows="2" placeholder="Brief description..."></textarea>
+                    <textarea id="projDesc" class="form-input-boxed" required rows="2" placeholder="Brief description of the solution..."></textarea>
                 </div>
-                <div class="form-grid-2">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px;">
                     <div class="form-group">
-                        <label class="form-label">Image (class or URL)</label>
-                        <input type="text" id="projImage" class="form-input-boxed" required placeholder="img-1 or https://...">
+                        <label class="form-label">Image URL</label>
+                        <input type="text" id="projImage" class="form-input-boxed" required placeholder="https://i.postimg.cc/...">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Link (optional)</label>
+                        <label class="form-label">Live Link URL</label>
                         <input type="text" id="projLink" class="form-input-boxed" placeholder="https://...">
                     </div>
                 </div>
-                <div style="display:flex;gap:var(--space-sm);">
-                    <button type="submit" class="btn btn-primary" style="flex:1;" id="saveBtn">Save Project</button>
-                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetForm()">Clear</button>
+                <div style="display:flex; gap:10px; margin-bottom:18px;">
+                    <button type="submit" class="btn btn-violet" style="flex:1;" id="saveBtn">Save Project</button>
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetForm()">Clear Form</button>
                 </div>
             </form>
-            <div class="t-label" style="margin-bottom:var(--space-md);">Existing Projects</div>
-            <div class="admin-list-noir" id="adminProjectList"></div>
+            <div class="t-label" style="margin-bottom:10px; font-weight:700;">Existing Database Showcases</div>
+            <div class="admin-list-noir" id="adminProjectList" style="max-height:260px; overflow-y:auto;"></div>
         </div>
     </div>
 
-    <!-- Firebase & Scripts -->
+    <!-- Firebase & Dynamic Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
@@ -341,221 +421,273 @@
         let allProjects = [];
         let currentFilter = 'all';
 
+        // Verified Fallback Showcases in case of network latency or offline RTDB
+        const fallbackShowcases = [
+            {
+                id: "default-1",
+                title: "Nalanda Advance Healthcare Hospital",
+                category: "healthcare",
+                description: "Clean, accessible digital healthcare portal showcasing specialized departments, doctor schedules, and structured appointment booking.",
+                image: "https://i.postimg.cc/nrMwPMBN/Screenshot-20260319-195015-2.jpg",
+                link: "https://nalanda-advance-healthcare.github.io/Hospital-/"
+            },
+            {
+                id: "default-2",
+                title: "PixelGang Minecraft SMP Community",
+                category: "gaming",
+                description: "Dynamic gaming community hub with live server player counts, interactive store ranks, Discord community bridge, and event logs.",
+                image: "https://i.postimg.cc/PJtdpbGK/Screenshot-20260319-203112-3.jpg",
+                link: "https://mohitk43131.github.io/Pixelgang-minecraft-smp.com/"
+            },
+            {
+                id: "default-3",
+                title: "LifeOS — Comprehensive Productivity & Fitness",
+                category: "custom",
+                description: "Next-gen wellness tracking system featuring habit telemetry, workout optimization metrics, nutrition analytics, and progress charts.",
+                image: "https://i.postimg.cc/htByHCck/Screenshot-20260322-084343-2.jpg",
+                link: "https://mohitk43131.github.io/Fitness/"
+            },
+            {
+                id: "default-4",
+                title: "F-22 Raptor RC Plane — Interactive Aerospace Presentation",
+                category: "custom",
+                description: "Aerospace engineering presentation with 3D airframe specs, avionics telemetry breakdowns, wind-tunnel simulations, and flight log archives.",
+                image: "https://i.postimg.cc/tRD41cM9/Screenshot-20260322-084359.png",
+                link: "https://mohitk43131.github.io/Car/"
+            }
+        ];
+
+        // Auth state handler
         auth.onAuthStateChanged((user) => {
+            const emailEl = document.getElementById('userEmail');
+            const userInfo = document.getElementById('userInfo');
+            const orderBtn = document.getElementById('orderNavBtn');
+            const admBtn = document.getElementById('adminBtn');
+
             if (user) {
+                let userName = user.displayName;
+                if (!userName && user.email) {
+                    const handle = user.email.split('@')[0];
+                    userName = handle.replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                }
+                if (emailEl) emailEl.textContent = userName || 'Profile';
+                if (userInfo) userInfo.style.display = 'inline-flex';
+                if (orderBtn) orderBtn.style.display = 'none';
+
                 db.ref('admins/' + user.uid).once('value')
                 .then((snapshot) => {
                     if (snapshot.exists()) {
                         isAdmin = true;
-                        document.getElementById('adminBtn').style.display = 'inline-flex';
+                        if (admBtn) admBtn.style.display = 'inline-flex';
                     } else {
                         isAdmin = false;
-                        document.getElementById('adminBtn').style.display = 'none';
+                        if (admBtn) admBtn.style.display = 'none';
                     }
                 }).catch(() => {
                     isAdmin = false;
-                    document.getElementById('adminBtn').style.display = 'none';
+                    if (admBtn) admBtn.style.display = 'none';
                 });
             } else {
                 isAdmin = false;
-                document.getElementById('adminBtn').style.display = 'none';
+                if (admBtn) admBtn.style.display = 'none';
+                if (userInfo) userInfo.style.display = 'none';
+                if (orderBtn) orderBtn.style.display = 'inline-flex';
             }
         });
 
-        db.ref('portfolio/items').on('value', (snapshot) => {
-            allProjects = [];
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-                for (let key in data) {
-                    allProjects.push({ id: key, ...data[key] });
+        function toggleMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.toggle('active');
+        }
+        function closeMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.remove('active');
+        }
+        // Standard OS Pointer enabled
+        window.attachCursorTriggers = function() {};
+
+        // Load Portfolio items from Firebase Realtime DB path 'portfolio/items'
+        function loadPortfolio() {
+            db.ref('portfolio/items').on('value', (snapshot) => {
+                allProjects = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    for (let id in data) {
+                        allProjects.push({ id, ...data[id] });
+                    }
                 }
-            }
-            renderPortfolio();
-            if (document.getElementById('adminModal').classList.contains('active')) {
-                renderAdminList();
-            }
-        });
+                
+                // If database has 0 items, use verified fallbacks
+                if (allProjects.length === 0) {
+                    allProjects = [...fallbackShowcases];
+                }
 
-        function renderPortfolio() {
+                renderProjects();
+                if (isAdmin) renderAdminList();
+            }, (err) => {
+                console.warn("Firebase portfolio listener fallback:", err);
+                allProjects = [...fallbackShowcases];
+                renderProjects();
+            });
+        }
+
+        function renderProjects() {
             const grid = document.getElementById('portfolioGrid');
-            grid.innerHTML = '';
+            if (!grid) return;
 
-            if (allProjects.length === 0) {
-                grid.innerHTML = '<div class="loader-noir">No projects found.</div>';
+            const filtered = currentFilter === 'all' 
+                ? allProjects 
+                : allProjects.filter(p => (p.category || '').toLowerCase() === currentFilter.toLowerCase());
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="loader-noir" style="grid-column: 1/-1; padding:60px 20px;">
+                        <p style="font-size:1.1rem; color:var(--text-primary); font-weight:600; margin-bottom:6px;">No projects in this category yet</p>
+                        <p style="color:var(--text-secondary); font-size:0.88rem;">Select "All Works" to explore our full deployed architecture showcase.</p>
+                    </div>`;
                 return;
             }
 
-            allProjects.forEach((proj, idx) => {
-                const tagClass = proj.category;
-                const tagLabel = proj.category.charAt(0).toUpperCase() + proj.category.slice(1);
-                const num = String(idx + 1).padStart(2, '0');
-
-                const isImageUrl = proj.image && (
-                    proj.image.startsWith('http') ||
-                    proj.image.startsWith('/') ||
-                    proj.image.startsWith('./') ||
-                    proj.image.startsWith('data:')
-                );
-                const imgStyle = isImageUrl
-                    ? `style="background-image: url('${proj.image}')"`
-                    : ``;
-                const imgClass = isImageUrl ? '' : proj.image;
-
-                let safeLink = '';
-                if (proj.link) {
-                    safeLink = proj.link.startsWith('http://') || proj.link.startsWith('https://')
-                        ? proj.link
-                        : 'https://' + proj.link;
+            grid.innerHTML = filtered.map((p, idx) => {
+                const title = (p.title || 'Untitled Architecture').replace(/\uFFFD/g, '—');
+                const category = p.category ? p.category.charAt(0).toUpperCase() + p.category.slice(1) : 'Architecture';
+                const desc = (p.description || p.desc || 'High-performance digital system engineered for scalability and speed.').replace(/\uFFFD/g, '—');
+                
+                let linkUrl = p.link || '#';
+                if (linkUrl !== '#' && !linkUrl.startsWith('http://') && !linkUrl.startsWith('https://')) {
+                    linkUrl = 'https://' + linkUrl;
                 }
 
-                const card = `
-                    <div class="portfolio-card-noir filter-item ${proj.category}">
-                        <div class="portfolio-img-wrap">
-                            <div class="portfolio-img-noir ${imgClass}" ${imgStyle}></div>
-                        </div>
-                        <div class="portfolio-content-noir">
-                            <span class="portfolio-tag-noir tag-${tagClass}">${tagLabel}</span>
-                            <h3>${proj.title}</h3>
-                            <p>${proj.description}</p>
-                            ${safeLink ? `<a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="port-link-noir">View Project <span class="port-arrow">→</span></a>` : `<span class="t-label">${num}</span>`}
+                const num = String(idx + 1).padStart(2, '0');
+                const hasImg = p.image && (p.image.startsWith('http') || p.image.startsWith('/') || p.image.startsWith('data:'));
+                const imgTag = hasImg 
+                    ? `<img src="${p.image}" alt="${title}" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg, rgba(124,58,237,0.12), rgba(167,139,250,0.25))'; this.remove();">`
+                    : `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--violet-primary); font-weight:700; font-family:var(--font-mono); font-size:0.9rem;">CODIV ARCHITECTURE</div>`;
+
+                return `
+                <div class="portfolio-card-noir" onclick="window.open('${linkUrl}', '_blank')" title="View ${title}">
+                    <div class="card-image-wrap">
+                        <span class="card-badge-floating">${category}</span>
+                        <span class="card-status-floating"><span class="live-dot-pulse"></span>Live System</span>
+                        ${imgTag}
+                    </div>
+                    <div class="card-body-wrap">
+                        <h3 class="card-title-text">${title}</h3>
+                        <p class="card-desc-text">${desc}</p>
+                        <div class="card-footer-action">
+                            <span>SYS-ID // ${num}</span>
+                            <span class="card-view-btn">View Project ↗</span>
                         </div>
                     </div>
-                `;
-                grid.innerHTML += card;
-            });
+                </div>`;
+            }).join('');
 
-            filterSelection(currentFilter);
+            if (window.attachCursorTriggers) {
+                window.attachCursorTriggers();
+            }
         }
 
-        function filterSelection(c) {
-            currentFilter = c;
-            var x = document.getElementsByClassName("filter-item");
-            if (c == "all") c = "";
-            for (var i = 0; i < x.length; i++) {
-                if (x[i].className.indexOf(c) > -1 || c === "") {
-                    x[i].style.display = "flex";
-                } else {
-                    x[i].style.display = "none";
-                }
-            }
-            var btns = document.getElementsByClassName("filter-btn-noir");
-            for (var i = 0; i < btns.length; i++) {
-                btns[i].classList.remove("active");
-                if (btns[i].getAttribute("onclick").includes(currentFilter || 'all')) {
-                    btns[i].classList.add("active");
-                }
-            }
+        function filterSelection(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-btn-noir').forEach(b => {
+                b.classList.toggle('active', 
+                    b.textContent.toLowerCase().includes(cat.toLowerCase()) || 
+                    (cat === 'all' && b.textContent.includes('All Works'))
+                );
+            });
+            renderProjects();
         }
 
         function openAdminModal() {
-            document.getElementById('adminModal').classList.add('active');
+            const m = document.getElementById('adminModal');
+            if (m) m.classList.add('active');
             renderAdminList();
         }
         function closeAdminModal() {
-            document.getElementById('adminModal').classList.remove('active');
-            resetForm();
-        }
-
-        function renderAdminList() {
-            const list = document.getElementById('adminProjectList');
-            list.innerHTML = '';
-            allProjects.forEach(proj => {
-                list.innerHTML += `
-                    <div class="admin-item-noir">
-                        <div>
-                            <strong style="color:var(--text-primary);">${proj.title}</strong>
-                            <span class="t-label" style="margin-left:8px;">${proj.category}</span>
-                        </div>
-                        <div class="admin-item-actions">
-                            <button class="btn btn-accent btn-sm" onclick="editProject('${proj.id}')">Edit</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteProject('${proj.id}')">Delete</button>
-                        </div>
-                    </div>
-                `;
-            });
+            const m = document.getElementById('adminModal');
+            if (m) m.classList.remove('active');
         }
 
         async function saveProject(e) {
             e.preventDefault();
-            const id = document.getElementById('projectId').value;
-            const data = {
+            const id = document.getElementById('projectId').value.trim();
+            const projData = {
                 title: document.getElementById('projTitle').value.trim(),
                 category: document.getElementById('projCategory').value,
                 description: document.getElementById('projDesc').value.trim(),
                 image: document.getElementById('projImage').value.trim(),
                 link: document.getElementById('projLink').value.trim()
             };
+
             const btn = document.getElementById('saveBtn');
-            btn.textContent = 'Saving...'; btn.disabled = true;
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+
             try {
-                if (id) { await db.ref('portfolio/items/' + id).update(data); }
-                else { await db.ref('portfolio/items').push(data); }
+                if (id) {
+                    await db.ref('portfolio/items/' + id).update(projData);
+                } else {
+                    await db.ref('portfolio/items').push(projData);
+                }
                 resetForm();
-            } catch (err) { alert("Error: " + err.message); }
-            finally { btn.textContent = 'Save Project'; btn.disabled = false; }
-        }
-
-        function editProject(id) {
-            const proj = allProjects.find(p => p.id === id);
-            if (!proj) return;
-            document.getElementById('projectId').value = proj.id;
-            document.getElementById('projTitle').value = proj.title;
-            document.getElementById('projCategory').value = proj.category;
-            document.getElementById('projDesc').value = proj.description;
-            document.getElementById('projImage').value = proj.image;
-            document.getElementById('projLink').value = proj.link || '';
-            document.getElementById('saveBtn').textContent = 'Update Project';
-        }
-
-        async function deleteProject(id) {
-            if(confirm("Delete this project?")) {
-                try { await db.ref('portfolio/items/' + id).remove(); }
-                catch (err) { alert("Error: " + err.message); }
+                closeAdminModal();
+            } catch (err) {
+                alert("Error saving showcase: " + err.message);
+            } finally {
+                btn.textContent = 'Save Project';
+                btn.disabled = false;
             }
         }
 
         function resetForm() {
-            document.getElementById('adminForm').reset();
             document.getElementById('projectId').value = '';
+            document.getElementById('adminForm').reset();
             document.getElementById('saveBtn').textContent = 'Save Project';
         }
 
-        // Scroll reveal & cursor
-        document.addEventListener('DOMContentLoaded', () => {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('revealed'); });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-            document.getElementById('adminModal').addEventListener('click', function(e) { if (e.target === this) closeAdminModal(); });
+        function editProject(id) {
+            const p = allProjects.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('projectId').value = id;
+            document.getElementById('projTitle').value = (p.title || '').replace(/\uFFFD/g, '—');
+            document.getElementById('projCategory').value = p.category || 'ecommerce';
+            document.getElementById('projDesc').value = (p.description || p.desc || '').replace(/\uFFFD/g, '—');
+            document.getElementById('projImage').value = p.image || '';
+            document.getElementById('projLink').value = p.link || '';
+            document.getElementById('saveBtn').textContent = 'Update Project';
+        }
 
-            if (window.matchMedia('(pointer: fine)').matches) {
-                const dot = document.getElementById('cursorDot');
-                const ring = document.getElementById('cursorRing');
-                let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-                let ringX = mouseX, ringY = mouseY;
-
-                window.addEventListener('mousemove', (e) => {
-                    mouseX = e.clientX; mouseY = e.clientY;
-                    if (dot) { dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px'; }
-                });
-
-                window.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
-                window.addEventListener('mouseup', () => document.body.classList.remove('cursor-click'));
-
-                function updateCursorRing() {
-                    ringX += (mouseX - ringX) * 0.18;
-                    ringY += (mouseY - ringY) * 0.18;
-                    if (ring) { ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px'; }
-                    requestAnimationFrame(updateCursorRing);
+        async function deleteProject(id) {
+            if (confirm('Delete this showcase project from the database?')) {
+                try {
+                    await db.ref('portfolio/items/' + id).remove();
+                } catch (err) {
+                    alert("Error deleting project: " + err.message);
                 }
-                updateCursorRing();
-
-                document.querySelectorAll('a, button, [onclick], .portfolio-card-noir, input, select, textarea').forEach(el => {
-                    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-                    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-                });
             }
-        });
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('adminProjectList');
+            if (!list) return;
+            list.innerHTML = allProjects.map(p => {
+                const title = (p.title || 'Untitled').replace(/\uFFFD/g, '—');
+                return `
+                <div class="admin-item-noir">
+                    <div>
+                        <strong style="color:var(--text-primary);">${title}</strong>
+                        <span style="font-size:0.75rem; color:var(--text-muted); margin-left:8px; font-family:var(--font-mono);">(${p.category})</span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editProject('${p.id}')">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Initialize on page load
+        loadPortfolio();
     </script>
 </body>
 </html>

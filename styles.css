@@ -97,97 +97,24 @@ body {
 }
 
 
-/* ── ULTRA-PREMIUM CUSTOM CURSOR ── */
-.cursor-dot {
-  position: fixed;
-  top: 0; left: 0;
-  width: 6px; height: 6px;
-  background: #60a5fa;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 999999;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 10px #3b82f6, 0 0 20px rgba(96, 165, 250, 0.6);
-  transition: transform 0.04s linear, background-color 0.2s, width 0.2s, height 0.2s, opacity 0.2s;
-  will-change: left, top, transform;
+/* ── DEFAULT SYSTEM CURSOR VISIBILITY ── */
+html, body {
+  cursor: auto !important;
 }
 
-.cursor-ring {
-  position: fixed;
-  top: 0; left: 0;
-  width: 36px; height: 36px;
-  border: 1.5px solid rgba(96, 165, 250, 0.45);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 999998;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.15), inset 0 0 10px rgba(59, 130, 246, 0.1);
-  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
-  will-change: left, top, transform;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+a, button, input[type="button"], input[type="submit"], .btn, [onclick] {
+  cursor: pointer !important;
 }
 
-/* Hover state */
-body.cursor-hover .cursor-dot {
-  width: 8px;
-  height: 8px;
-  background: #ffffff;
-  box-shadow: 0 0 12px #ffffff;
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea {
+  cursor: text !important;
 }
 
-body.cursor-hover .cursor-ring {
-  width: 54px;
-  height: 54px;
-  border-color: rgba(96, 165, 250, 0.9);
-  background: rgba(59, 130, 246, 0.08);
-  box-shadow: 0 0 25px rgba(59, 130, 246, 0.3), inset 0 0 15px rgba(59, 130, 246, 0.15);
-}
-
-/* Click state */
-body.cursor-click .cursor-dot {
-  transform: translate(-50%, -50%) scale(0.6);
-}
-
-body.cursor-click .cursor-ring {
-  transform: translate(-50%, -50%) scale(0.85);
-  border-color: #60a5fa;
-  background: rgba(96, 165, 250, 0.25);
-}
-
-/* Action text state (like 'VIEW', 'SELECT') */
-.cursor-text {
-  font-family: var(--font-mono);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #60a5fa;
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  text-transform: uppercase;
-}
-
-body.cursor-view .cursor-ring {
-  width: 68px;
-  height: 68px;
-  border-color: #60a5fa;
-  background: rgba(10, 15, 30, 0.85);
-  backdrop-filter: blur(6px);
-}
-
-body.cursor-view .cursor-text {
-  opacity: 1;
-  transform: scale(1);
-}
-
-@media (pointer: coarse), (hover: none) {
-  .cursor-dot, .cursor-ring { display: none !important; }
+.cursor-dot, .cursor-ring, .cursor-text {
+  display: none !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
 

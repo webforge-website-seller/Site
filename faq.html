@@ -3,132 +3,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Codiv — FAQ</title>
-    <meta name="description" content="Frequently asked questions about Codiv's web development process, pricing, and support.">
-    <link rel="stylesheet" href="styles.css">
-    <!-- Favicon & Search Engine Icons -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Frequently Asked Questions — CODIV OS</title>
+    <meta name="description" content="Frequently asked questions about Codiv's web architecture, custom builds, delivery timeframes, token deposits, and support.">
+    <link rel="stylesheet" href="css/frsion.css">
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/svg+xml" href="logo-bw.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#08080a">
+    <meta name="theme-color" content="#f4f1ea">
+
     <style>
-        /* ── FAQ-SPECIFIC ── */
-        .faq-hero {
-            padding: calc(var(--nav-height) + var(--space-5xl)) 0 var(--space-4xl);
-            border-bottom: 1px solid var(--border);
+        /* FAQ Dedicated Luxury Overrides */
+        .faq-hero-slab {
+            padding: calc(var(--nav-height) + 48px) 0 36px;
+            position: relative;
+        }
+
+        .faq-search-glass {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 8px 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 1);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px;
+            transition: all var(--duration-fast);
+        }
+
+        .faq-search-glass:focus-within {
+            border-color: rgba(124, 58, 237, 0.5);
+            box-shadow: 0 12px 36px rgba(124, 58, 237, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+
+        .faq-search-glass svg {
+            color: var(--text-muted);
+            flex-shrink: 0;
+            transition: color var(--duration-fast);
+        }
+
+        .faq-search-glass:focus-within svg {
+            color: var(--violet-primary);
+        }
+
+        .faq-search-glass input {
+            border: none;
+            background: transparent;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            width: 100%;
+            padding: 12px 0;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .faq-search-glass input::placeholder {
+            color: var(--text-muted);
         }
 
         .faq-list {
-            max-width: 880px;
-            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 50px;
         }
 
         .faq-entry {
-            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 22px 26px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255, 255, 255, 1);
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            position: relative;
         }
-        .faq-entry:first-child {
-            border-top: 1px solid var(--border);
+
+        .faq-entry:hover {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: rgba(124, 58, 237, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
         }
 
         .faq-q {
             display: flex;
-            align-items: flex-start;
-            gap: var(--space-xl);
-            padding: var(--space-2xl) 0;
-            cursor: pointer;
-            transition: padding-left var(--duration-base) var(--ease-out);
+            justify-content: space-between;
+            align-items: center;
             user-select: none;
-        }
-        .faq-q:hover { padding-left: var(--space-sm); }
-
-        .faq-num {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            letter-spacing: 0.12em;
-            padding-top: 0.4rem;
-            flex-shrink: 0;
+            gap: 16px;
         }
 
         .faq-q-text {
-            flex: 1;
             font-family: var(--font-display);
-            font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+            font-size: 1.05rem;
             font-weight: 600;
-            letter-spacing: -0.02em;
             color: var(--text-primary);
-            line-height: 1.25;
+            line-height: 1.4;
+            transition: color var(--duration-fast);
         }
 
-        .faq-toggle {
+        .faq-entry:hover .faq-q-text,
+        .faq-entry.active .faq-q-text {
+            color: var(--violet-primary);
+        }
+
+        .faq-num {
             font-family: var(--font-mono);
-            font-size: 1.1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
             color: var(--text-muted);
-            flex-shrink: 0;
+            letter-spacing: 0.05em;
+        }
+
+        .faq-entry.active .faq-num {
+            color: var(--violet-primary);
+        }
+
+        .faq-chevron {
             width: 28px;
             height: 28px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.04);
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid var(--border);
-            transition: all var(--duration-base) var(--ease-out);
+            flex-shrink: 0;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--text-muted);
+        }
+
+        .faq-chevron svg {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .faq-entry.active .faq-chevron {
+            background: rgba(124, 58, 237, 0.12);
+            color: var(--violet-primary);
+        }
+
+        .faq-entry.active .faq-chevron svg {
+            transform: rotate(180deg);
         }
 
         .faq-a {
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.5s var(--ease-out), padding 0.4s var(--ease-out);
-            padding-left: calc(var(--space-2xl) + var(--space-xl));
-        }
-        .faq-a p {
+            transition: max-height 0.38s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease, margin 0.3s ease;
+            margin-top: 0;
+            padding-top: 0;
+            border-top: 1px solid transparent;
             color: var(--text-secondary);
-            line-height: 1.8;
-            font-size: 0.95rem;
-            max-width: 640px;
+            font-size: 0.92rem;
+            line-height: 1.68;
         }
 
-        .faq-entry.active .faq-q-text { color: var(--text-primary); }
-        .faq-entry.active .faq-num { color: var(--accent); }
-        .faq-entry.active .faq-toggle {
-            color: var(--accent);
-            border-color: var(--accent-border);
-            transform: rotate(45deg);
-        }
         .faq-entry.active .faq-a {
-            padding-bottom: var(--space-2xl);
-            padding-left: calc(var(--space-2xl) + var(--space-xl));
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .support-banner-glass {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            padding: 38px 44px;
+            margin-top: 30px;
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
         }
 
         @media (max-width: 768px) {
-            .faq-hero { padding: calc(var(--nav-height) + var(--space-4xl)) 0 var(--space-3xl); }
-            .faq-q { gap: var(--space-lg); }
-            .faq-a { padding-left: 0; }
-            .faq-entry.active .faq-a { padding-left: 0; }
+            .support-banner-glass {
+                padding: 28px 24px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="cursor-dot" id="cursorDot"></div>
-    <div class="cursor-ring" id="cursorRing"><span class="cursor-text" id="cursorText"></span></div>
 
+    <!-- Top Fixed Control Center -->
     <nav class="nav-editorial" id="mainNav">
         <div class="nav-inner">
-            <a class="nav-logo" href="index.html">CODIV</a>
-            <ul class="nav-links">
+            <a href="index.html" class="nav-logo">
+                <img src="logo-bw.svg" alt="CODIV Logo" class="nav-logo-icon" width="28" height="28">
+                <span>CODIV</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
                 <li><a class="nav-link" href="index.html">Home</a></li>
+                <li><a class="nav-link" href="index.html#categories">Categories</a></li>
+                <li><a class="nav-link" href="index.html#order">Order</a></li>
+                <li><a class="nav-link" href="index.html#tracker">Track</a></li>
                 <li><a class="nav-link" href="portfolio.html">Portfolio</a></li>
                 <li><a class="nav-link active" href="faq.html">FAQ</a></li>
-                <li><a class="nav-link" href="documentation.html">Docs</a></li>
             </ul>
-            <div class="nav-auth">
-                <button id="adminBtn" class="btn btn-warning btn-sm" style="display:none;" onclick="document.getElementById('adminModal').classList.add('active'); renderAdminList();">Manage FAQs</button>
-                <a href="index.html" class="btn btn-outline btn-sm">Sign In</a>
+            <div class="nav-auth" id="navAuthSection">
+                <button id="adminBtn" class="btn btn-warning btn-sm" style="display:none; margin-right:8px;" onclick="openAdminModal()">Manage FAQs</button>
+                <a href="index.html#order" id="orderNavBtn" class="btn btn-dark-pill btn-sm">Order Now</a>
+                <div id="userInfo" class="hidden" style="display:none; align-items:center; gap:12px;">
+                    <a href="profile.html" class="nav-link" style="font-weight:600;"><span class="user-email" id="userEmail"></span></a>
+                    <button class="btn btn-danger btn-sm" onclick="auth.signOut().then(() => location.reload())">Logout</button>
+                </div>
             </div>
             <button class="hamburger-noir" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
                 <span></span><span></span><span></span>
@@ -136,296 +231,453 @@
         </div>
     </nav>
 
-    <div class="mobile-menu-noir" id="mobileMenu">
-        <a class="mobile-nav-item" href="index.html"><span class="mobile-nav-num">01</span> Home</a>
-        <a class="mobile-nav-item" href="portfolio.html"><span class="mobile-nav-num">02</span> Portfolio</a>
-        <a class="mobile-nav-item" href="faq.html"><span class="mobile-nav-num">03</span> FAQ</a>
-        <a class="mobile-nav-item" href="documentation.html"><span class="mobile-nav-num">04</span> Docs</a>
-        <div class="mobile-menu-auth">
-            <a href="index.html" class="btn btn-primary btn-block" style="text-align:center;">Sign In</a>
-        </div>
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu-drawer" id="mobileMenu" onclick="closeMobileMenu()">
+        <a href="index.html" onclick="closeMobileMenu()">Home</a>
+        <a href="index.html#categories" onclick="closeMobileMenu()">Solutions</a>
+        <a href="index.html#order" onclick="closeMobileMenu()">Order</a>
+        <a href="index.html#tracker" onclick="closeMobileMenu()">Track</a>
+        <a href="portfolio.html" onclick="closeMobileMenu()">Portfolio</a>
+        <a href="faq.html" onclick="closeMobileMenu()">FAQ</a>
+        <a href="documentation.html" onclick="closeMobileMenu()">Docs</a>
     </div>
 
-    <header class="faq-hero">
+    <!-- Hero Header -->
+    <header class="faq-hero-slab">
         <div class="container">
-            <div class="section-num reveal">01 / Support</div>
-            <h1 class="t-display reveal reveal-delay-1">Questions<br>Answered</h1>
-            <p class="t-subtitle reveal reveal-delay-2" style="margin-top:var(--space-xl);max-width:560px;">Everything you need to know about our web development process, pricing, and support. Can't find the answer? Email us directly.</p>
+            <div class="section-num" style="margin-bottom:8px;">02 // KNOWLEDGE BASE &amp; ARCHITECTURE FAQ</div>
+            <h1 class="t-display">Frequently<br>Answered</h1>
+            <p class="t-subtitle" style="max-width:680px;">
+                Everything you need to know about CODIV's bespoke website engineering, queue token system, production delivery timelines, and technology architecture.
+            </p>
         </div>
     </header>
 
-    <main class="section" style="padding-top:var(--space-2xl);">
-        <div class="container">
-            <!-- Search & Filter Bar -->
-            <div class="reveal" style="max-width:680px; margin-bottom:var(--space-3xl);">
-                <div style="position:relative;">
-                    <input type="text" id="faqSearchInput" class="form-input-boxed" placeholder="🔍 Search questions, pricing, tech stack, IoT..." oninput="filterFaqs(this.value)" style="padding-left:18px; font-size:0.95rem;">
-                </div>
+    <!-- FAQ Search & Interactive Accordions -->
+    <section class="section" style="padding-top:8px;">
+        <div class="container" style="max-width:920px;">
+            <!-- Live Search Bar -->
+            <div class="faq-search-glass">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="faqSearchInput" placeholder="Search questions, turnarounds, pricing, payments, hosting, revisions..." oninput="filterFaqs(this.value)">
             </div>
 
+            <!-- Accordion List Container -->
             <div class="faq-list" id="faqContainer">
-                <p style="text-align:center;color:var(--text-muted);padding:var(--space-3xl) 0;">Loading questions...</p>
+                <div class="loader-noir">
+                    <div style="display:inline-block; width:28px; height:28px; border:3px solid rgba(124,58,237,0.2); border-top-color:var(--violet-primary); border-radius:50%; animation: spin 0.8s linear infinite; margin-bottom:12px;"></div>
+                    <div>Loading questions from database...</div>
+                </div>
             </div>
 
-            <!-- Direct Support Card -->
-            <div class="spotlight-card reveal" style="margin-top:var(--space-4xl); padding:var(--space-3xl); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xl);">
+            <!-- Custom Inquiry Banner -->
+            <div class="support-banner-glass">
                 <div>
-                    <div class="status-pill-live" style="margin-bottom:10px;">Direct Engineering Support</div>
-                    <h3 style="font-size:1.4rem; color:var(--text-primary); margin-bottom:6px;">Have a custom question or architecture inquiry?</h3>
-                    <p class="t-body" style="max-width:560px;">Speak directly with lead developer Nirav Kumar for tailored IoT specifications or enterprise web scoping.</p>
+                    <h3 class="t-title" style="font-size:1.35rem; margin-bottom:8px;">Have a bespoke architectural inquiry?</h3>
+                    <p style="color:var(--text-secondary); font-size:0.92rem; max-width:480px; line-height:1.6; margin:0;">
+                        Speak directly with our engineers. We provide rapid turnarounds, custom IoT telemetry integration, and scalable full-stack web solutions.
+                    </p>
                 </div>
-                <a href="mailto:nivaaroma@gmail.com" class="btn btn-primary btn-shimmer">Contact Support →</a>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                    <a href="index.html#order" class="btn btn-violet">Configure Custom Order</a>
+                    <a href="mailto:support@codiv.build" class="btn btn-outline">Direct Contact</a>
+                </div>
             </div>
         </div>
-    </main>
+    </section>
 
-    <footer class="footer-noir">
+    <!-- Universal Luxury Footer -->
+    <footer class="footer-frsion">
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin-bottom:var(--space-md);">CODIV</div>
-                    <p class="t-body" style="font-size:0.88rem;max-width:300px;">Premium web development and embedded system solutions. Built for growth.</p>
+                    <div class="footer-brand" style="display:flex; align-items:center; gap:10px;">
+                        <img src="logo-white.svg" alt="CODIV Logo" class="footer-brand-logo" width="28" height="28">
+                        <span>CODIV OS</span>
+                    </div>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); max-width:320px; line-height:1.65; margin-top:12px;">
+                        High-performance bespoke web systems, IoT telemetry, and cloud digital architectures engineered for scale.
+                    </p>
+                    <div class="footer-socials" style="margin-top:20px;">
+                        <a href="https://www.instagram.com/codiv.build?igsh=MWQxcHc1bHdqbHlueQ==" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                        <a href="https://x.com/codiv_build" target="_blank" rel="noopener noreferrer" class="social-link" title="X (Twitter)">
+                            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="https://youtube.com/@codiv_build?si=oKKtASlW7dvgdPfM" target="_blank" rel="noopener noreferrer" class="social-link" title="YouTube">
+                            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                    </div>
                 </div>
+
                 <div>
                     <div class="footer-heading">Navigation</div>
-                    <a class="footer-link" href="index.html">Home</a>
+                    <a class="footer-link" href="index.html#categories">Solutions</a>
+                    <a class="footer-link" href="index.html#order">Configure Order</a>
+                    <a class="footer-link" href="index.html#tracker">Track Order</a>
+                    <a class="footer-link" href="index.html#reviews">Reviews</a>
                     <a class="footer-link" href="portfolio.html">Portfolio</a>
-                    <a class="footer-link" href="faq.html">FAQ</a>
-                    <a class="footer-link" href="documentation.html">Docs</a>
                 </div>
+
                 <div>
-                    <div class="footer-heading">Support</div>
-                    <a class="footer-link" href="mailto:nivaaroma@gmail.com">Email Support</a>
+                    <div class="footer-heading">Resources</div>
                     <a class="footer-link" href="documentation.html">Documentation</a>
+                    <a class="footer-link" href="faq.html">FAQ</a>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Platform</div>
+                    <a class="footer-link" href="INTEGRATION-GUIDE.html">API Guide</a>
+                    <a class="footer-link" href="analytics.html">Analytics</a>
+                    <a class="footer-link" href="admin.html">Admin Console</a>
                 </div>
             </div>
+
             <div class="footer-bottom">
-                <span class="footer-copy">© 2024 CODIV. All rights reserved.</span>
-                <span class="footer-copy">01 / End</span>
+                <span>&copy; 2026 CODIV OS. All rights reserved.</span>
+                <span>Crafted with Codiv Glassmorphism &amp; High-Performance Architecture</span>
             </div>
         </div>
     </footer>
 
-    <div id="adminModal" class="modal-noir">
-        <div class="modal-box" style="max-width:720px;">
+    <!-- Admin Manage Modal (Frosted Glass) -->
+    <div id="adminModal" class="modal-noir" onclick="if(event.target === this) closeAdminModal()">
+        <div class="modal-box" style="max-width:700px;">
             <div class="modal-header">
-                <h2 class="t-title" style="font-size:1.3rem;">Manage FAQs</h2>
-                <button class="modal-close" onclick="document.getElementById('adminModal').classList.remove('active')">✕</button>
+                <h2 class="t-title" style="font-size:1.25rem;">Manage Frequently Asked Questions</h2>
+                <button class="modal-close" onclick="closeAdminModal()">✕</button>
             </div>
-
-            <form id="adminForm" onsubmit="saveFaq(event)" style="border:1px solid var(--border);padding:var(--space-xl);margin-bottom:var(--space-2xl);">
+            <form id="faqForm" class="admin-form-noir" onsubmit="saveFaq(event)">
                 <input type="hidden" id="faqId">
-                <div style="display:flex;gap:var(--space-lg);flex-wrap:wrap;">
-                    <div class="form-group" style="flex:3;min-width:220px;">
+                <div style="display:grid; grid-template-columns:3fr 1fr; gap:14px; margin-bottom:6px;">
+                    <div class="form-group">
                         <label class="form-label">Question</label>
-                        <input type="text" id="faqQuestion" class="form-input-boxed" required placeholder="e.g. How long does a website take?">
+                        <input type="text" id="faqQ" class="form-input-boxed" required placeholder="e.g. What is the typical turnaround time?">
                     </div>
-                    <div class="form-group" style="flex:1;min-width:100px;">
-                        <label class="form-label">Order</label>
-                        <input type="number" id="faqOrder" class="form-input-boxed" required placeholder="1">
+                    <div class="form-group">
+                        <label class="form-label">Order Priority</label>
+                        <input type="number" id="faqOrder" class="form-input-boxed" value="1">
                     </div>
                 </div>
-                <div class="form-group">
+                <div class="form-group" style="margin-bottom:14px;">
                     <label class="form-label">Answer</label>
-                    <textarea id="faqAnswer" class="form-input-boxed" rows="4" required placeholder="Your detailed answer here..."></textarea>
+                    <textarea id="faqA" class="form-input-boxed" required rows="3" placeholder="Provide the clear, comprehensive answer..."></textarea>
                 </div>
-                <div style="display:flex;gap:var(--space-sm);">
-                    <button type="submit" class="btn btn-primary" id="saveBtn">Save FAQ</button>
-                    <button type="button" class="btn btn-outline" onclick="document.getElementById('adminForm').reset(); document.getElementById('faqId').value='';">Clear</button>
+                <div style="display:flex; gap:10px; margin-bottom:18px;">
+                    <button type="submit" class="btn btn-violet" style="flex:1;" id="saveFaqBtn">Save Question</button>
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetFaqForm()">Clear Form</button>
                 </div>
             </form>
-
-            <div class="t-label" style="margin-bottom:var(--space-md);">Existing FAQs</div>
-            <div id="adminFaqList"></div>
+            <div class="t-label" style="margin-bottom:10px; font-weight:700;">Existing Database FAQs</div>
+            <div id="adminFaqList" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </div>
 
+    <!-- Firebase & Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyBhFr5Iyf7ta7kYAsFyvh6GKhv3fVWkp9E",
             authDomain: "chat-bot-f4f63.firebaseapp.com",
             databaseURL: "https://chat-bot-f4f63-default-rtdb.firebaseio.com",
-            projectId: "chat-bot-f4f63"
+            projectId: "chat-bot-f4f63",
+            storageBucket: "chat-bot-f4f63.firebasestorage.app",
+            messagingSenderId: "1022141991241",
+            appId: "1:1022141991241:web:c5ada82b21e5227d01f298"
         };
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.database();
 
+        let isAdmin = false;
         let allFaqs = [];
 
+        // Comprehensive default FAQ knowledgebase
         const defaultFaqs = [
-            { question: "How long does it take to build a website?", answer: "Standard templates take 2-4 days. Fully custom websites usually take between 2 to 4 weeks depending on the complexity of the features and revisions required." },
-            { question: "How does the payment process work?", answer: "You place an order for free to lock in your project. We then design and develop the site. Once it's completed and you approve the preview, you pay securely via UPI to unlock the download files." },
-            { question: "Do you provide hosting and domain names?", answer: "We deliver the fully completed website files (ZIP format). You are free to host it on any provider you choose. If requested, we can guide you through the hosting process." },
-            { question: "Can I request changes after seeing the preview?", answer: "Yes! We want you to be 100% satisfied. Minor revisions are included before you make your final payment." }
+            {
+                id: 'def-1',
+                question: "How long does it take to build a website?",
+                answer: "Standard starter packages and templates take 2 to 4 days. Mid-tier bespoke applications require 5 to 7 days, while fully custom SaaS architectures or embedded IoT telemetry platforms typically take 2 to 4 weeks depending on feature complexity and revisions."
+            },
+            {
+                id: 'def-2',
+                question: "How does the token deposit and queue locking system work?",
+                answer: "You lock in your dedicated engineering sprint with a nominal queue deposit (₹99 for Standard Queue or ₹199 for Priority Sprint Queue). This deposit secures your project timeline and is credited 100% against your final project invoice."
+            },
+            {
+                id: 'def-3',
+                question: "How does the preview approval and payment process work?",
+                answer: "After placing your initial order, our engineers develop your system and host a private live staging preview accessible in your client inspector window. You review and test the live build. Once you are 100% satisfied and approve the preview, payment is securely settled via UPI or direct bank transfer to unlock production source files."
+            },
+            {
+                id: 'def-4',
+                question: "Do you provide hosting, domain setup, and SSL configuration?",
+                answer: "Yes. Every client delivery includes fully packed production assets (ZIP format) along with complete setup guidance. We deploy projects on Cloudflare Pages, Vercel, Netlify, or custom VPS servers with complimentary SSL encryption setup."
+            },
+            {
+                id: 'def-5',
+                question: "Can I request changes or modifications after inspecting the preview?",
+                answer: "Absolutely! Client satisfaction is our primary priority. Revisions and design polish are fully included during the private staging phase before final delivery and project sign-off."
+            },
+            {
+                id: 'def-6',
+                question: "What modern technology stacks do you engineer with?",
+                answer: "We specialize in modern, high-performance web stacks: pure Vanilla ES6+ JavaScript and WebGL for maximum rendering speed, React / Next.js for scalable web applications, Tailwind CSS or custom glassmorphism design systems, and Firebase / Node.js backend telemetry."
+            },
+            {
+                id: 'def-7',
+                question: "Can you build custom IoT dashboards and real-time hardware telemetry?",
+                answer: "Yes. We engineer bespoke real-time dashboards connecting ESP32, Raspberry Pi, MQTT brokers, and cloud databases with live WebSocket charts, remote device actuators, and low-latency status monitors."
+            },
+            {
+                id: 'def-8',
+                question: "What payment methods and currencies are supported?",
+                answer: "We accept all major UPI applications (Google Pay, PhonePe, Paytm, BHIM), IMPS / NEFT bank transfers, and international settlements upon request."
+            }
         ];
 
+        // Auth state handler
         auth.onAuthStateChanged((user) => {
+            const emailEl = document.getElementById('userEmail');
+            const userInfo = document.getElementById('userInfo');
+            const orderBtn = document.getElementById('orderNavBtn');
+            const admBtn = document.getElementById('adminBtn');
+
             if (user) {
-                db.ref('admins/' + user.uid).once('value').then((snap) => {
-                    if (snap.exists()) document.getElementById('adminBtn').style.display = 'inline-flex';
+                let userName = user.displayName;
+                if (!userName && user.email) {
+                    const handle = user.email.split('@')[0];
+                    userName = handle.replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                }
+                if (emailEl) emailEl.textContent = userName || 'Profile';
+                if (userInfo) userInfo.style.display = 'inline-flex';
+                if (orderBtn) orderBtn.style.display = 'none';
+
+                db.ref('admins/' + user.uid).once('value')
+                .then((snapshot) => {
+                    if (snapshot.exists()) {
+                        isAdmin = true;
+                        if (admBtn) admBtn.style.display = 'inline-flex';
+                    } else {
+                        isAdmin = false;
+                        if (admBtn) admBtn.style.display = 'none';
+                    }
+                }).catch(() => {
+                    isAdmin = false;
+                    if (admBtn) admBtn.style.display = 'none';
                 });
+            } else {
+                isAdmin = false;
+                if (admBtn) admBtn.style.display = 'none';
+                if (userInfo) userInfo.style.display = 'none';
+                if (orderBtn) orderBtn.style.display = 'inline-flex';
             }
         });
 
-        db.ref('faq/items').on('value', (snapshot) => {
-            allFaqs = [];
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-                for (let key in data) { allFaqs.push({ id: key, ...data[key] }); }
-                allFaqs.sort((a, b) => (a.order || 0) - (b.order || 0));
-            }
-            renderFaqs();
-            if (document.getElementById('adminModal').classList.contains('active')) renderAdminList();
-        });
+        function toggleMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.toggle('active');
+        }
+        function closeMobileMenu() {
+            const m = document.getElementById('mobileMenu');
+            if (m) m.classList.remove('active');
+        }
+        // Standard OS Pointer enabled
+        window.attachCursorTriggers = function() {};
 
-        function renderFaqs() {
-            const searchInput = document.getElementById('faqSearchInput');
-            filterFaqs(searchInput ? searchInput.value : '');
+        // Load FAQ entries from Firebase path 'faq/items'
+        function loadFaqs() {
+            db.ref('faq/items').on('value', (snapshot) => {
+                allFaqs = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    for (let id in data) {
+                        allFaqs.push({ id, ...data[id] });
+                    }
+                    allFaqs.sort((a, b) => (parseInt(a.order) || 0) - (parseInt(b.order) || 0));
+                }
+
+                if (allFaqs.length === 0) {
+                    allFaqs = [...defaultFaqs];
+                }
+
+                renderFaqs(allFaqs);
+                if (isAdmin) renderAdminList();
+            }, (err) => {
+                console.warn("Firebase FAQ listener fallback:", err);
+                allFaqs = [...defaultFaqs];
+                renderFaqs(allFaqs);
+            });
+        }
+
+        function renderFaqs(list) {
+            const container = document.getElementById('faqContainer');
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="loader-noir" style="padding:60px 20px;">
+                        <p style="font-size:1.1rem; color:var(--text-primary); font-weight:600; margin-bottom:6px;">No questions match your search</p>
+                        <p style="color:var(--text-secondary); font-size:0.88rem;">Try searching for turnarounds, pricing, payment, hosting, or revisions.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((item, idx) => {
+                const question = item.question || item.q || 'Inquiry';
+                const answer = item.answer || item.a || 'Details available upon consultation.';
+                const num = String(idx + 1).padStart(2, '0');
+
+                return `
+                <div class="faq-entry" onclick="toggleAccordion(this)">
+                    <div class="faq-q">
+                        <div style="display:flex; align-items:center; gap:16px;">
+                            <span class="faq-num">${num}</span>
+                            <span class="faq-q-text">${question}</span>
+                        </div>
+                        <div class="faq-chevron">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-a">
+                        <p style="margin:0;">${answer}</p>
+                    </div>
+                </div>`;
+            }).join('');
+
+            if (window.attachCursorTriggers) {
+                window.attachCursorTriggers();
+            }
+        }
+
+        function toggleAccordion(el) {
+            const isActive = el.classList.contains('active');
+            const answer = el.querySelector('.faq-a');
+
+            // Close other entries for a clean single-open accordion feel
+            document.querySelectorAll('.faq-entry.active').forEach(other => {
+                if (other !== el) {
+                    other.classList.remove('active');
+                    const otherAnswer = other.querySelector('.faq-a');
+                    if (otherAnswer) otherAnswer.style.maxHeight = '0px';
+                }
+            });
+
+            if (isActive) {
+                el.classList.remove('active');
+                if (answer) answer.style.maxHeight = '0px';
+            } else {
+                el.classList.add('active');
+                if (answer) answer.style.maxHeight = (answer.scrollHeight + 32) + 'px';
+            }
         }
 
         function filterFaqs(query) {
-            const container = document.getElementById('faqContainer');
             const q = (query || '').toLowerCase().trim();
-            const source = allFaqs.length > 0 ? allFaqs : defaultFaqs;
-            const filtered = source.filter(f => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q));
-
-            container.innerHTML = '';
-            if (filtered.length === 0) {
-                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:var(--space-2xl) 0;">No matching questions found.</p>';
+            if (!q) {
+                renderFaqs(allFaqs);
                 return;
             }
-
-            filtered.forEach((faq, index) => {
-                const item = document.createElement('div');
-                item.className = 'faq-entry';
-                item.innerHTML = `
-                    <div class="faq-q">
-                        <span class="faq-num">${String(index + 1).padStart(2, '0')}</span>
-                        <span class="faq-q-text">${faq.question}</span>
-                        <span class="faq-toggle">+</span>
-                    </div>
-                    <div class="faq-a"><p>${faq.answer}</p></div>
-                `;
-                item.querySelector('.faq-q').addEventListener('click', () => {
-                    item.classList.toggle('active');
-                    const answer = item.querySelector('.faq-a');
-                    if (item.classList.contains('active')) {
-                        answer.style.maxHeight = answer.scrollHeight + 'px';
-                    } else {
-                        answer.style.maxHeight = '0';
-                    }
-                });
-                container.appendChild(item);
+            const filtered = allFaqs.filter(f => {
+                const question = (f.question || f.q || '').toLowerCase();
+                const answer = (f.answer || f.a || '').toLowerCase();
+                return question.includes(q) || answer.includes(q);
             });
+            renderFaqs(filtered);
         }
 
-        function renderAdminList() {
-            const list = document.getElementById('adminFaqList');
-            list.innerHTML = '';
-            if (allFaqs.length === 0) {
-                list.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No FAQs saved yet.</p>';
-                return;
-            }
-            allFaqs.forEach(faq => {
-                list.innerHTML += `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-md) 0;border-bottom:1px solid var(--border);gap:var(--space-sm);">
-                        <span style="color:var(--text-primary);font-size:0.9rem;"><span class="text-muted">[${faq.order}]</span> ${faq.question}</span>
-                        <div style="display:flex;gap:var(--space-sm);flex-shrink:0;">
-                            <button onclick="editFaq('${faq.id}')" class="btn btn-ghost btn-sm" style="color:var(--text-secondary);">Edit</button>
-                            <button onclick="deleteFaq('${faq.id}')" class="btn btn-danger btn-sm">Delete</button>
-                        </div>
-                    </div>`;
-            });
+        function openAdminModal() {
+            const m = document.getElementById('adminModal');
+            if (m) m.classList.add('active');
+            renderAdminList();
+        }
+        function closeAdminModal() {
+            const m = document.getElementById('adminModal');
+            if (m) m.classList.remove('active');
         }
 
         async function saveFaq(e) {
             e.preventDefault();
-            const id = document.getElementById('faqId').value;
-            const data = {
-                question: document.getElementById('faqQuestion').value.trim(),
+            const id = document.getElementById('faqId').value.trim();
+            const faqData = {
+                question: document.getElementById('faqQ').value.trim(),
                 order: parseInt(document.getElementById('faqOrder').value) || 0,
-                answer: document.getElementById('faqAnswer').value.trim()
+                answer: document.getElementById('faqA').value.trim()
             };
-            const btn = document.getElementById('saveBtn'); btn.textContent = 'Saving...'; btn.disabled = true;
+
+            const btn = document.getElementById('saveFaqBtn');
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+
             try {
-                if (id) await db.ref('faq/items/' + id).update(data);
-                else await db.ref('faq/items').push(data);
-                document.getElementById('adminForm').reset();
-                document.getElementById('faqId').value = '';
-            } catch (err) { alert(err.message); }
-            finally { btn.textContent = 'Save FAQ'; btn.disabled = false; }
+                if (id) {
+                    await db.ref('faq/items/' + id).update(faqData);
+                } else {
+                    await db.ref('faq/items').push(faqData);
+                }
+                resetFaqForm();
+                closeAdminModal();
+            } catch (err) {
+                alert("Error saving question: " + err.message);
+            } finally {
+                btn.textContent = 'Save Question';
+                btn.disabled = false;
+            }
+        }
+
+        function resetFaqForm() {
+            document.getElementById('faqId').value = '';
+            document.getElementById('faqForm').reset();
+            document.getElementById('saveFaqBtn').textContent = 'Save Question';
         }
 
         function editFaq(id) {
-            const faq = allFaqs.find(f => f.id === id);
-            if (!faq) return;
-            document.getElementById('faqId').value = faq.id;
-            document.getElementById('faqQuestion').value = faq.question;
-            document.getElementById('faqOrder').value = faq.order;
-            document.getElementById('faqAnswer').value = faq.answer;
+            const item = allFaqs.find(f => f.id === id);
+            if (!item) return;
+            document.getElementById('faqId').value = id;
+            document.getElementById('faqQ').value = item.question || item.q || '';
+            document.getElementById('faqOrder').value = item.order || 1;
+            document.getElementById('faqA').value = item.answer || item.a || '';
+            document.getElementById('saveFaqBtn').textContent = 'Update Question';
         }
 
         async function deleteFaq(id) {
-            if (confirm("Delete this FAQ?")) {
-                await db.ref('faq/items/' + id).remove();
+            if (confirm('Delete this question from the database?')) {
+                try {
+                    await db.ref('faq/items/' + id).remove();
+                } catch (err) {
+                    alert("Error deleting FAQ: " + err.message);
+                }
             }
         }
 
-        /* ── SHARED UI JS ── */
-        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); document.getElementById('hamburger').classList.toggle('open'); }
-        function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); }
+        function renderAdminList() {
+            const list = document.getElementById('adminFaqList');
+            if (!list) return;
+            list.innerHTML = allFaqs.map(f => {
+                const question = f.question || f.q || 'Question';
+                return `
+                <div style="background:rgba(255,255,255,0.7); border:1px solid rgba(0,0,0,0.06); border-radius:var(--radius-sm); padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="font-size:0.88rem; font-weight:600; max-width:440px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary);">${question}</div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button class="btn btn-outline btn-sm" onclick="editFaq('${f.id}')">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteFaq('${f.id}')">Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
 
-        document.addEventListener('click', function (e) {
-            const nav = document.querySelector('.nav-editorial');
-            if (nav && !nav.contains(e.target) && !document.getElementById('mobileMenu').contains(e.target) && document.getElementById('mobileMenu').classList.contains('open')) closeMobileMenu();
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('adminModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('active'); });
-
-            window.addEventListener('scroll', () => {
-                const nav = document.getElementById('mainNav');
-                if (window.scrollY > 50) nav.classList.add('nav-scrolled');
-                else nav.classList.remove('nav-scrolled');
-            });
-
-            const revealObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('revealed'); });
-            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-            if (window.matchMedia('(pointer: fine)').matches) {
-                const dot = document.getElementById('cursorDot');
-                const ring = document.getElementById('cursorRing');
-                let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-                let ringX = mouseX, ringY = mouseY;
-
-                window.addEventListener('mousemove', (e) => {
-                    mouseX = e.clientX; mouseY = e.clientY;
-                    if (dot) { dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px'; }
-                });
-
-                window.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
-                window.addEventListener('mouseup', () => document.body.classList.remove('cursor-click'));
-
-                function updateCursorRing() {
-                    ringX += (mouseX - ringX) * 0.18;
-                    ringY += (mouseY - ringY) * 0.18;
-                    if (ring) { ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px'; }
-                    requestAnimationFrame(updateCursorRing);
-                }
-                updateCursorRing();
-
-                document.querySelectorAll('a, button, [onclick], .faq-q').forEach(el => {
-                    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-                    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-                });
-            }
-        });
+        // Initialize on page load
+        loadFaqs();
     </script>
 </body>
 </html>

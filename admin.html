@@ -3,20 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Codiv — Admin Dashboard</title>
-    <link rel="stylesheet" href="styles.css">
-    <!-- Favicon & Search Engine Icons -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Admin Console — CODIV OS</title>
+    <meta name="description" content="Mission control and real-time operations dashboard for CODIV systems.">
+    <link rel="stylesheet" href="css/frsion.css">
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/svg+xml" href="logo-bw.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#08080a">
+    <meta name="theme-color" content="#f4f1ea">
+
     <style>
         /* ═══════════════════════════════════════════════════════════════
-           CODIV NOIR — Admin Dashboard Custom Styles
+           CODIV OS — Unified Frosted Glass Admin Console Styles
            ═══════════════════════════════════════════════════════════════ */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -27,15 +29,18 @@
             overflow-x: hidden;
         }
 
+
         /* ── Header & Navigation ── */
         .admin-nav {
             position: sticky;
             top: 0;
             z-index: 1000;
-            backdrop-filter: blur(20px);
-            background: rgba(8, 8, 10, 0.85);
-            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.95);
             padding: 1rem var(--space-xl);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
         }
         .admin-nav-inner {
             max-width: 1400px;
@@ -47,7 +52,7 @@
         .admin-brand {
             display: flex;
             align-items: center;
-            gap: var(--space-md);
+            gap: 12px;
         }
         .admin-logo {
             font-family: var(--font-display);
@@ -58,10 +63,11 @@
             text-decoration: none;
         }
         .admin-badge {
-            background: var(--accent-soft);
-            border: 1px solid var(--accent-border);
-            color: var(--accent);
-            padding: 0.25rem 0.6rem;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.25);
+            color: var(--violet-primary);
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
             font-size: 0.68rem;
             font-weight: 700;
             font-family: var(--font-mono);
@@ -77,13 +83,16 @@
             color: var(--text-secondary);
             font-family: var(--font-mono);
             font-size: 0.82rem;
+            font-weight: 600;
         }
 
         /* ── Login Modal Screen ── */
         .admin-login-overlay {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.05) 0%, var(--bg-primary) 70%);
+            background: rgba(18, 18, 20, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -91,11 +100,15 @@
             z-index: 9999;
         }
         .admin-login-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
             max-width: 440px;
             width: 100%;
-            padding: var(--space-3xl) var(--space-2xl);
+            padding: 36px 32px;
             animation: noir-slideUp 0.4s var(--ease-out);
         }
         .admin-login-title {
@@ -112,8 +125,9 @@
             margin-bottom: var(--space-xl);
         }
         .login-info-box {
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
+            background: rgba(244, 241, 234, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: var(--radius-sm);
             padding: var(--space-md);
             margin-top: var(--space-xl);
             font-size: 0.8rem;
@@ -121,11 +135,28 @@
             line-height: 1.6;
         }
 
+        /* Form Inputs */
+        .form-input {
+            width: 100%;
+            background: #ffffff;
+            border: 1.5px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: all var(--duration-fast);
+        }
+        .form-input:focus {
+            border-color: var(--violet-primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+        }
+
         /* ── Dashboard Layout ── */
         .dashboard-container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: var(--space-3xl) var(--space-xl) var(--space-5xl);
+            padding: 36px var(--space-xl) var(--space-5xl);
         }
         .dashboard-head {
             margin-bottom: var(--space-3xl);
@@ -136,6 +167,7 @@
             font-weight: 800;
             letter-spacing: -0.03em;
             margin-bottom: var(--space-xs);
+            color: var(--text-primary);
         }
         .dashboard-head p {
             color: var(--text-secondary);
@@ -146,20 +178,25 @@
         .stats-editorial-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: var(--space-md);
+            gap: 16px;
             margin-bottom: var(--space-3xl);
         }
         .stat-card-noir {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            padding: var(--space-xl) var(--space-lg);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255, 255, 255, 1);
+            padding: 22px 20px;
             transition: all var(--duration-fast);
             position: relative;
             overflow: hidden;
         }
         .stat-card-noir:hover {
-            border-color: var(--border-hover);
+            border-color: rgba(124, 58, 237, 0.35);
             transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(124, 58, 237, 0.08);
         }
         .stat-card-noir::before {
             content: '';
@@ -167,12 +204,12 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 2px;
-            background: var(--accent);
-            opacity: 0.3;
+            height: 3px;
+            background: var(--violet-primary);
+            opacity: 0.8;
         }
-        .stat-card-noir.stat-warn::before { background: var(--warning); opacity: 0.8; }
-        .stat-card-noir.stat-success::before { background: var(--success); opacity: 0.8; }
+        .stat-card-noir.stat-warn::before { background: #f59e0b; opacity: 1; }
+        .stat-card-noir.stat-success::before { background: #10b981; opacity: 1; }
         .stat-label-noir {
             font-family: var(--font-mono);
             font-size: 0.72rem;
@@ -183,7 +220,7 @@
         }
         .stat-val-noir {
             font-family: var(--font-mono);
-            font-size: 2.2rem;
+            font-size: 2rem;
             font-weight: 700;
             color: var(--text-primary);
             letter-spacing: -0.03em;
@@ -192,33 +229,36 @@
         /* ── Tab Navigation ── */
         .page-tabs-noir {
             display: flex;
-            gap: var(--space-sm);
+            gap: 8px;
             margin-bottom: var(--space-2xl);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: var(--space-md);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            padding-bottom: 12px;
             flex-wrap: wrap;
         }
         .page-tab-noir {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            padding: var(--space-sm) var(--space-md);
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: var(--radius-full);
+            color: var(--text-secondary);
+            padding: 8px 18px;
             font-family: var(--font-mono);
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.08em;
             cursor: pointer;
-            transition: color var(--duration-fast);
+            transition: all var(--duration-fast);
         }
         .page-tab-noir:hover {
             color: var(--text-primary);
+            border-color: rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.9);
         }
         .page-tab-noir.active {
-            color: var(--accent);
-            border-bottom: 2px solid var(--accent);
-            margin-bottom: calc(-1 * var(--space-md) - 1px);
-            padding-bottom: calc(var(--space-md) - 1px);
+            background: var(--text-primary);
+            color: #f4f1ea;
+            border-color: var(--text-primary);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
         }
 
         .tab-panel { display: none; }
@@ -232,12 +272,13 @@
             flex-wrap: wrap;
         }
         .filter-btn-noir {
-            padding: var(--space-xs) var(--space-md);
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-full);
             color: var(--text-secondary);
             font-family: var(--font-mono);
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.06em;
@@ -245,41 +286,47 @@
             transition: all var(--duration-fast);
         }
         .filter-btn-noir:hover {
-            border-color: var(--border-hover);
+            border-color: rgba(0, 0, 0, 0.2);
             color: var(--text-primary);
         }
         .filter-btn-noir.active {
-            background: var(--text-primary);
-            color: var(--bg-primary);
-            border-color: var(--text-primary);
+            background: var(--violet-primary);
+            color: #ffffff;
+            border-color: var(--violet-primary);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
         }
 
         /* ── Table Styling ── */
         .table-card-noir {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 1);
             overflow: hidden;
             margin-bottom: var(--space-3xl);
         }
         .table-card-head {
             padding: var(--space-lg) var(--space-xl);
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .table-card-head h2 {
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             font-weight: 700;
             letter-spacing: -0.01em;
+            color: var(--text-primary);
         }
         .data-table-noir {
             width: 100%;
             border-collapse: collapse;
         }
         .data-table-noir th {
-            background: var(--bg-tertiary);
-            padding: var(--space-md) var(--space-lg);
+            background: rgba(0, 0, 0, 0.025);
+            padding: 14px 18px;
             text-align: left;
             font-family: var(--font-mono);
             font-weight: 600;
@@ -287,67 +334,71 @@
             font-size: 0.72rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
             white-space: nowrap;
         }
         .data-table-noir td {
-            padding: var(--space-md) var(--space-lg);
-            border-bottom: 1px solid var(--border);
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
             vertical-align: middle;
             font-size: 0.88rem;
+            color: var(--text-primary);
         }
         .order-row:hover td {
-            background: rgba(255, 255, 255, 0.015);
+            background: rgba(124, 58, 237, 0.03);
         }
 
         /* ── Status & Token Badges ── */
         .status-badge {
-            padding: 0.25rem 0.65rem;
+            padding: 4px 10px;
             font-family: var(--font-mono);
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             display: inline-block;
             white-space: nowrap;
+            border-radius: var(--radius-full);
         }
-        .s-received   { background: rgba(59, 130, 246, 0.1); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
-        .s-designing  { background: rgba(249, 115, 22, 0.1); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.25); }
-        .s-developing { background: rgba(168, 85, 247, 0.1); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.25); }
-        .s-completed  { background: var(--success-soft); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.25); }
-        .s-cancelled  { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.25); }
+        .s-received   { background: rgba(59, 130, 246, 0.1); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .s-designing  { background: rgba(249, 115, 22, 0.1); color: #ea580c; border: 1px solid rgba(249, 115, 22, 0.3); }
+        .s-developing { background: rgba(124, 58, 237, 0.1); color: #7c3aed; border: 1px solid rgba(124, 58, 237, 0.3); }
+        .s-completed  { background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .s-cancelled  { background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); }
 
         .token-badge {
-            padding: 0.25rem 0.55rem;
+            padding: 4px 10px;
             font-family: var(--font-mono);
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 700;
             display: inline-block;
             white-space: nowrap;
+            border-radius: var(--radius-full);
         }
-        .token-pending   { background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(234, 179, 8, 0.3); }
-        .token-confirmed { background: var(--success-soft); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.25); }
-        .token-none      { background: var(--bg-tertiary); color: var(--text-muted); border: 1px solid var(--border); }
+        .token-pending   { background: rgba(234, 179, 8, 0.12); color: #b45309; border: 1px solid rgba(234, 179, 8, 0.3); }
+        .token-confirmed { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .token-none      { background: rgba(0, 0, 0, 0.05); color: var(--text-muted); border: 1px solid rgba(0, 0, 0, 0.08); }
 
         /* ── Expandable Action Panel ── */
-        .panel-tr td { padding: 0 !important; border-bottom: 2px solid var(--accent-border) !important; }
+        .panel-tr td { padding: 0 !important; border-bottom: 2px solid rgba(124, 58, 237, 0.3) !important; }
         .panel-tr.closed td { display: none; }
         .action-panel-noir {
-            background: var(--bg-tertiary);
-            padding: var(--space-lg) var(--space-xl);
+            background: rgba(244, 241, 234, 0.9);
+            padding: 16px 20px;
             display: flex;
-            gap: var(--space-sm);
+            gap: 10px;
             flex-wrap: wrap;
             align-items: center;
-            border-top: 1px solid var(--border);
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
         }
         .panel-btn-noir {
             display: inline-flex;
             align-items: center;
-            gap: var(--space-xs);
-            padding: var(--space-sm) var(--space-md);
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
+            gap: 6px;
+            padding: 8px 14px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-sm);
             color: var(--text-primary);
             font-size: 0.8rem;
             font-weight: 600;
@@ -355,52 +406,61 @@
             transition: all var(--duration-fast);
         }
         .panel-btn-noir:hover {
-            border-color: var(--border-hover);
+            border-color: var(--violet-primary);
             transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
         }
-        .panel-btn-noir.token-btn { border-color: rgba(234, 179, 8, 0.4); color: var(--warning); }
-        .panel-btn-noir.pay-btn   { border-color: rgba(34, 197, 94, 0.4); color: var(--success); }
-        .panel-btn-noir.prev-btn  { border-color: var(--accent-border); color: var(--accent); }
-        .panel-btn-noir.delete-btn { border-color: rgba(239, 68, 68, 0.3); color: var(--danger); }
+        .panel-btn-noir.token-btn { border-color: rgba(234, 179, 8, 0.5); color: #b45309; }
+        .panel-btn-noir.pay-btn   { border-color: rgba(16, 185, 129, 0.5); color: #059669; }
+        .panel-btn-noir.prev-btn  { border-color: rgba(124, 58, 237, 0.4); color: var(--violet-primary); }
+        .panel-btn-noir.delete-btn { border-color: rgba(239, 68, 68, 0.4); color: #dc2626; }
 
         .status-select-block {
             display: none;
             width: 100%;
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            padding: var(--space-md);
-            gap: var(--space-sm);
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            gap: 10px;
             align-items: center;
             flex-wrap: wrap;
-            margin-top: var(--space-sm);
+            margin-top: 8px;
         }
         .status-select-block.open { display: flex; animation: noir-fadeIn 0.2s ease; }
         .status-select-block select {
             flex: 1;
             min-width: 180px;
-            padding: var(--space-xs) var(--space-sm);
-            background: var(--bg-tertiary);
-            border: 1px solid var(--border);
+            padding: 8px 12px;
+            background: #ffffff;
+            border: 1.5px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-sm);
             color: var(--text-primary);
             font-family: inherit;
             font-size: 0.85rem;
+            outline: none;
         }
 
         /* ── Site Stats Updater Box ── */
         .stats-updater-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            padding: var(--space-xl);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.03);
+            padding: 28px;
             margin-bottom: var(--space-2xl);
         }
         .stats-updater-card h3 {
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             font-weight: 700;
             margin-bottom: var(--space-xs);
+            color: var(--text-primary);
         }
         .stats-updater-card p {
             color: var(--text-secondary);
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             margin-bottom: var(--space-lg);
             line-height: 1.5;
         }
@@ -429,52 +489,62 @@
         .admins-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-md);
+            gap: 16px;
         }
         .admin-card-item {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            padding: var(--space-lg);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
         }
         .admin-uid-text {
             font-family: var(--font-mono);
             font-size: 0.78rem;
-            color: var(--accent);
+            color: var(--violet-primary);
             word-break: break-all;
             margin-bottom: var(--space-xs);
+            font-weight: 700;
         }
 
         /* ── Popups & Modals ── */
-        .popup-overlay {
+        .popup-overlay, .modal {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(8px);
+            background: rgba(18, 18, 20, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             z-index: 3000;
             align-items: center;
             justify-content: center;
             padding: var(--space-lg);
         }
-        .popup-overlay.active { display: flex; }
-        .popup-box {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
+        .popup-overlay.active, .modal.active { display: flex; }
+        .popup-box, .modal-content {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-card);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
             max-width: 500px;
             width: 100%;
-            padding: var(--space-2xl);
+            padding: 32px 30px;
             position: relative;
             animation: noir-slideUp 0.3s var(--ease-out);
         }
-        .popup-close {
+        .popup-close, .modal-close {
             position: absolute;
-            top: var(--space-lg);
-            right: var(--space-lg);
+            top: 20px;
+            right: 20px;
             background: none;
-            border: 1px solid var(--border);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
             color: var(--text-muted);
             width: 32px;
             height: 32px;
@@ -484,55 +554,22 @@
             cursor: pointer;
             transition: all var(--duration-fast);
         }
-        .popup-close:hover { border-color: var(--text-primary); color: var(--text-primary); }
-
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(8px);
-            z-index: 2000;
-            align-items: center;
-            justify-content: center;
-            padding: var(--space-lg);
+        .popup-close:hover, .modal-close:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.04);
         }
-        .modal.active { display: flex; }
-        .modal-content {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            max-width: 460px;
-            width: 100%;
-            padding: var(--space-2xl);
-            position: relative;
-            animation: noir-slideUp 0.3s var(--ease-out);
-        }
-        .modal-close {
-            position: absolute;
-            top: var(--space-lg);
-            right: var(--space-lg);
-            background: none;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .modal-close:hover { border-color: var(--text-primary); color: var(--text-primary); }
 
         .modal-message {
-            padding: var(--space-sm) var(--space-md);
+            padding: 10px 14px;
             font-size: 0.82rem;
             font-weight: 600;
             margin-bottom: var(--space-md);
             display: none;
-            border-left: 2px solid;
+            border-radius: var(--radius-sm);
         }
-        .modal-message.success { background: var(--success-soft); color: var(--success); border-color: var(--success); display: block; }
-        .modal-message.error   { background: var(--danger-soft);  color: var(--danger);  border-color: var(--danger);  display: block; }
+        .modal-message.success { background: rgba(16, 185, 129, 0.1); color: #065f46; border: 1px solid rgba(16, 185, 129, 0.3); display: block; }
+        .modal-message.error   { background: rgba(239, 68, 68, 0.1);  color: #991b1b;  border: 1px solid rgba(239, 68, 68, 0.3);  display: block; }
         .modal-message.show    { display: block; }
 
         /* Toast */
@@ -540,24 +577,25 @@
             position: fixed;
             bottom: 2rem;
             right: 2rem;
-            padding: var(--space-md) var(--space-lg);
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
+            padding: 12px 20px;
+            background: rgba(18, 18, 20, 0.95);
+            border: 1px solid rgba(124, 58, 237, 0.4);
+            border-radius: var(--radius-sm);
+            color: #ffffff;
             font-family: var(--font-mono);
             font-size: 0.82rem;
             font-weight: 600;
             z-index: 9999;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
             transition: opacity 0.3s var(--ease-out);
             opacity: 0;
             pointer-events: none;
         }
 
-        .stars-cell { color: var(--warning); font-size: 1rem; letter-spacing: 2px; white-space: nowrap; }
+        .stars-cell { color: #f59e0b; font-size: 1rem; letter-spacing: 2px; white-space: nowrap; }
         .review-text-cell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
 
-        .empty-state { text-align: center; padding: var(--space-3xl); color: var(--text-muted); }
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
         .empty-state .icon { font-size: 2rem; margin-bottom: var(--space-sm); }
         .hidden { display: none !important; }
 
@@ -569,6 +607,7 @@
     </style>
 </head>
 <body>
+
 
 <div id="toast"></div>
 
@@ -606,7 +645,7 @@
     <nav class="admin-nav">
         <div class="admin-nav-inner">
             <div class="admin-brand">
-                <a href="index.html" class="admin-logo">CODIV</a>
+                <a href="index.html" class="admin-logo" style="display:flex; align-items:center; gap:8px;"><img src="logo-bw.svg" alt="CODIV Logo" width="26" height="26"><span>CODIV</span></a>
                 <span class="admin-badge">ADMIN CONSOLE</span>
             </div>
             <div class="admin-nav-right">
@@ -894,14 +933,112 @@
         "></div>
         <div style="margin-top:var(--space-lg); text-align:right;">
             <button class="btn btn-outline btn-sm" onclick="closeDescPopup()">Close</button>
+    </div>
+
+    <!-- Cancel / Reject Order Popup -->
+    <div id="cancelOrderPopup" class="popup-overlay">
+        <div class="popup-box" style="max-width:520px;">
+            <button class="popup-close" onclick="closeCancelOrderPopup()">✕</button>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:var(--space-xs);">
+                <div style="width:36px; height:36px; border-radius:50%; background:rgba(239,68,68,0.15); color:#dc2626; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1rem;">✕</div>
+                <h3 id="cancelPopupTitle" style="font-size:1.2rem; font-weight:700; color:#dc2626; margin:0;">Cancel Order &amp; Reject Token</h3>
+            </div>
+            <p id="cancelPopupDesc" style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:var(--space-md);">
+                This will cancel the order, mark the token verification as rejected, and record the reason in the client's live tracker.
+            </p>
+
+            <label class="form-label" style="font-size:0.8rem; font-weight:600;">Cancellation Reason:</label>
+            <select id="cancelReasonPreset" class="form-input" style="margin-bottom:10px;" onchange="handleCancelReasonPresetChange()">
+                <option value="Token deposit payment not received / Invalid UTR">Token payment not received / Invalid UTR</option>
+                <option value="Insufficient payment amount / Transaction mismatch">Insufficient payment amount / Mismatch</option>
+                <option value="Client requested cancellation">Client requested cancellation</option>
+                <option value="Project specifications outside architecture scope">Scope outside architecture feasibility</option>
+                <option value="Duplicate or test order submission">Duplicate or test submission</option>
+                <option value="custom">Other / Custom Note...</option>
+            </select>
+
+            <div id="cancelCustomNoteContainer" style="display:none; margin-bottom:12px;">
+                <label class="form-label" style="font-size:0.8rem;">Custom Reason / Message to Client:</label>
+                <textarea id="cancelCustomReason" class="form-input" rows="3" placeholder="Enter reason explaining the cancellation to the client..."></textarea>
+            </div>
+
+            <div style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2); border-radius:var(--radius-sm); padding:10px 14px; font-size:0.78rem; color:#991b1b; margin-bottom:var(--space-lg);">
+                ⚠️ The client will see this cancellation reason immediately on their live tracker and profile along with direct support options.
+            </div>
+
+            <div style="display:flex; gap:var(--space-md); justify-content:flex-end;">
+                <button class="btn btn-outline" onclick="closeCancelOrderPopup()">Keep Order</button>
+                <button class="btn btn-danger" id="cancelPopupConfirmBtn">Confirm Cancellation</button>
+            </div>
         </div>
     </div>
+
+    <!-- Universal Luxury Footer -->
+    <footer class="footer-frsion" style="margin-top:60px;">
+        <div class="container" style="max-width:1400px;">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand" style="display:flex; align-items:center; gap:10px;">
+                        <img src="logo-white.svg" alt="CODIV Logo" class="footer-brand-logo" width="28" height="28">
+                        <span>CODIV OS</span>
+                    </div>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); max-width:320px; line-height:1.65; margin-top:12px;">
+                        High-performance bespoke web systems, IoT telemetry, and cloud digital architectures engineered for scale.
+                    </p>
+                    <div class="footer-socials" style="margin-top:20px;">
+                        <a href="https://www.instagram.com/codiv.build?igsh=MWQxcHc1bHdqbHlueQ==" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                        <a href="https://x.com/codiv_build" target="_blank" rel="noopener noreferrer" class="social-link" title="X (Twitter)">
+                            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="https://youtube.com/@codiv_build?si=oKKtASlW7dvgdPfM" target="_blank" rel="noopener noreferrer" class="social-link" title="YouTube">
+                            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Navigation</div>
+                    <a class="footer-link" href="index.html#categories">Solutions</a>
+                    <a class="footer-link" href="index.html#order">Configure Order</a>
+                    <a class="footer-link" href="index.html#tracker">Track Order</a>
+                    <a class="footer-link" href="portfolio.html">Portfolio</a>
+                    <a class="footer-link" href="faq.html">FAQ</a>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Resources</div>
+                    <a class="footer-link" href="documentation.html">Documentation</a>
+                    <a class="footer-link" href="INTEGRATION-GUIDE.html">API Guide</a>
+                    <a class="footer-link" href="analytics.html">Analytics</a>
+                </div>
+
+                <div>
+                    <div class="footer-heading">Security</div>
+                    <span style="font-size:0.84rem; color:var(--text-muted); line-height:1.6; display:block;">
+                        Encrypted SSL Session<br>
+                        Authorized UID Protected<br>
+                        CODIV OS v2.4
+                    </span>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 CODIV OS. All rights reserved.</span>
+                <span>Crafted with Codiv Glassmorphism &amp; High-Performance Architecture</span>
+            </div>
+        </div>
+    </footer>
 </div>
 
 <!-- ═══ FIREBASE SDK & CONTROLLER LOGIC ═══ -->
-<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+
+    <!-- Firebase SDKs (All 3 Required for Auth & RTDB) -->
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+
 <script>
     firebase.initializeApp({
         apiKey: "AIzaSyBhFr5Iyf7ta7kYAsFyvh6GKhv3fVWkp9E",
@@ -1147,14 +1284,15 @@
         openPanelId = null;
         document.querySelectorAll('.filter-btn-noir').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        displayOrders(allOrders.filter(o => o.tokenStatus === 'PendingConfirmation'));
+        displayOrders(allOrders.filter(o => o.tokenStatus === 'PendingConfirmation' && o.status !== 'Cancelled'));
     }
 
     function tokenLabel(o) {
         if (!o.tokenAmount) return '<span class="token-badge token-none">—</span>';
         const amt = '₹' + o.tokenAmount;
         if (o.tokenStatus === 'Confirmed') return `<span class="token-badge token-confirmed">✓ ${amt}</span>`;
-        if (o.tokenStatus === 'PendingConfirmation') return `<span class="token-badge token-pending">⏳ ${amt} Pending</span>`;
+        if (o.tokenStatus === 'PendingConfirmation' && o.status !== 'Cancelled') return `<span class="token-badge token-pending">⏳ ${amt} Pending</span>`;
+        if (o.tokenStatus === 'Rejected' || o.status === 'Cancelled') return `<span class="token-badge token-none" style="background:rgba(239,68,68,0.12); color:#dc2626; border:1px solid rgba(239,68,68,0.3);">✕ ${amt} Rejected</span>`;
         return `<span class="token-badge token-none">${amt}</span>`;
     }
 
@@ -1175,14 +1313,15 @@
 
         tbody.innerHTML = orders.map(o => {
             const isOpen = openPanelId === o.orderId;
-            const showTokenBtn = o.tokenStatus === 'PendingConfirmation';
-            const showPayBtn   = o.paymentStatus === 'PendingConfirmation';
-            const showPrevBtn  = ['Developing','Completed'].includes(o.status);
+            const isCancelled = o.status === 'Cancelled';
+            const showTokenBtn = o.tokenStatus === 'PendingConfirmation' && !isCancelled;
+            const showPayBtn   = o.paymentStatus === 'PendingConfirmation' && !isCancelled;
+            const showPrevBtn  = ['Developing','Completed'].includes(o.status) && !isCancelled;
 
             const couponDisplay = o.couponApplied ? `<span style="color:var(--success);font-weight:700;font-family:var(--font-mono);">${o.couponApplied}</span><br><span style="font-size:0.75rem;color:var(--text-muted);">-₹${o.discountAmount}</span>` : `<span style="color:var(--text-muted);">—</span>`;
 
             return `
-            <tr class="order-row" id="row-${o.orderId}">
+            <tr class="order-row ${isCancelled ? 'order-row-cancelled' : ''}" id="row-${o.orderId}">
                 <td>
                     <div class="admin-id-cell">
                         <span class="admin-order-id" id="admin-oid-${o.orderId}" data-view="full" title="${o.orderId}">${o.orderId}</span>
@@ -1216,13 +1355,15 @@
                     <div class="action-panel-noir">
                         <button class="panel-btn-noir" onclick="copyOrderId('${o.orderId}', this)">📋 Copy Order ID</button>
                         ${showTokenBtn ? `<button class="panel-btn-noir token-btn" onclick="confirmToken('${o.userId}','${o.orderId}')">✓ Confirm Token</button>` : ''}
+                        ${showTokenBtn ? `<button class="panel-btn-noir delete-btn" style="color:#dc2626;" onclick="openCancelOrderModal('${o.userId}','${o.orderId}', true)">✕ Reject Token</button>` : ''}
                         ${showPayBtn ? `<button class="panel-btn-noir pay-btn" onclick="openPaymentPopup('${o.userId}','${o.orderId}')">✓ Payment Confirmed</button>` : ''}
                         ${showPrevBtn ? `<button class="panel-btn-noir prev-btn" onclick="openPreviewPopup('${o.userId}','${o.orderId}','${o.previewUrl||''}')">🔗 Set Preview URL</button>` : ''}
 
                         <button class="panel-btn-noir" onclick="openPricePopup('${o.userId}','${o.orderId}', ${o.budget||0})">✏️ Edit Budget</button>
-                        <button class="panel-btn-noir" onclick="toggleStatusSelect('${o.orderId}')">🔄 Change Status</button>
+                        ${isCancelled ? `<button class="panel-btn-noir" style="color:var(--success); border-color:var(--success);" onclick="restoreOrder('${o.userId}','${o.orderId}')">↺ Reopen Order</button>` : `<button class="panel-btn-noir" onclick="toggleStatusSelect('${o.orderId}')">🔄 Change Status</button>`}
                         <button class="panel-btn-noir delete-btn" style="margin-left:auto;" onclick="deleteOrder('${o.userId}','${o.orderId}')">🗑️ Delete Order</button>
 
+                        ${!isCancelled ? `
                         <div class="status-select-block" id="ss-${o.orderId}">
                             <select id="sel-${o.orderId}">
                                 <option value="Order Received" ${o.status==='Order Received'?'selected':''}>Order Received</option>
@@ -1232,7 +1373,13 @@
                                 <option value="Cancelled"      ${o.status==='Cancelled'?'selected':''}>Cancelled</option>
                             </select>
                             <button class="btn btn-accent btn-sm" onclick="doUpdateStatus('${o.userId}','${o.orderId}')">Save Status</button>
-                        </div>
+                        </div>` : ''}
+
+                        ${isCancelled && o.cancelReason ? `
+                        <div style="width:100%; margin-top:10px; padding:10px 14px; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:var(--radius-sm); font-size:0.82rem; color:#b91c1c;">
+                            <strong>Cancellation Reason:</strong> ${o.cancelReason} 
+                            <span style="color:var(--text-muted); font-size:0.75rem; margin-left:8px;">${o.cancelledAt ? new Date(o.cancelledAt).toLocaleString('en-IN') : ''}</span>
+                        </div>` : ''}
                     </div>
                 </td>
             </tr>`;
@@ -1254,12 +1401,112 @@
     function toggleStatusSelect(orderId) { document.getElementById('ss-' + orderId).classList.toggle('open'); }
 
     async function doUpdateStatus(userId, orderId) {
-        const val = document.getElementById('sel-' + orderId).value;
+        const sel = document.getElementById('sel-' + orderId);
+        if (!sel) return;
+        const val = sel.value;
+        if (val === 'Cancelled') {
+            openCancelOrderModal(userId, orderId, false);
+            return;
+        }
         try {
             await db.ref('users/' + userId + '/orders/' + orderId).update({ status: val, updatedAt: new Date().toISOString() });
             toast('Status updated → ' + val);
             openPanelId = null;
         } catch (err) { toast(err.message, true); }
+    }
+
+    // ─── Cancel / Reject Order Modal Controls ───────────────────
+    let activeCancelOrder = { userId: null, orderId: null, isTokenReject: false };
+
+    function openCancelOrderModal(userId, orderId, isTokenReject = false) {
+        activeCancelOrder = { userId, orderId, isTokenReject };
+        const order = allOrders.find(o => o.orderId === orderId);
+        const title = document.getElementById('cancelPopupTitle');
+        const desc = document.getElementById('cancelPopupDesc');
+        const preset = document.getElementById('cancelReasonPreset');
+        const customArea = document.getElementById('cancelCustomReason');
+        const noteCont = document.getElementById('cancelCustomNoteContainer');
+
+        if (title) title.textContent = isTokenReject ? 'Reject Token & Cancel Sprint' : 'Cancel Client Order';
+        if (desc) desc.textContent = isTokenReject 
+            ? 'Mark token verification as rejected. This cancels the order and alerts the client with resolution options.' 
+            : 'Cancel this project. Client live tracker will update immediately with this reason.';
+
+        if (preset) preset.value = isTokenReject ? "Token deposit payment not received / Invalid UTR" : "Client requested cancellation";
+        if (customArea) customArea.value = '';
+        if (noteCont) noteCont.style.display = 'none';
+
+        document.getElementById('cancelOrderPopup').classList.add('active');
+    }
+
+    function closeCancelOrderPopup() {
+        document.getElementById('cancelOrderPopup').classList.remove('active');
+        activeCancelOrder = { userId: null, orderId: null, isTokenReject: false };
+    }
+
+    function handleCancelReasonPresetChange() {
+        const preset = document.getElementById('cancelReasonPreset');
+        const noteCont = document.getElementById('cancelCustomNoteContainer');
+        if (noteCont) {
+            noteCont.style.display = (preset && preset.value === 'custom') ? 'block' : 'none';
+        }
+    }
+
+    document.getElementById('cancelPopupConfirmBtn').onclick = async function() {
+        if (!activeCancelOrder.userId || !activeCancelOrder.orderId) return;
+        const { userId, orderId, isTokenReject } = activeCancelOrder;
+        const preset = document.getElementById('cancelReasonPreset')?.value || 'Order cancelled by admin';
+        const customNote = document.getElementById('cancelCustomReason')?.value?.trim();
+        const finalReason = (preset === 'custom' && customNote) ? customNote : (customNote ? `${preset} — ${customNote}` : preset);
+
+        const btn = document.getElementById('cancelPopupConfirmBtn');
+        btn.disabled = true;
+        btn.textContent = 'Cancelling...';
+        try {
+            const order = allOrders.find(o => o.orderId === orderId);
+            const updates = {
+                status: 'Cancelled',
+                cancelledAt: new Date().toISOString(),
+                cancelledBy: 'Admin (' + (auth.currentUser?.email || 'Seller Desk') + ')',
+                cancelReason: finalReason,
+                updatedAt: new Date().toISOString()
+            };
+
+            // If token was pending or exists, explicitly reject it so client sees rejected status
+            if (!order || order.tokenStatus === 'PendingConfirmation' || order.tokenAmount || isTokenReject) {
+                updates.tokenStatus = 'Rejected';
+                updates.tokenRejectReason = finalReason;
+                updates.tokenRejectedAt = new Date().toISOString();
+            }
+
+            await db.ref('users/' + userId + '/orders/' + orderId).update(updates);
+            toast('Order cancelled successfully.');
+            closeCancelOrderPopup();
+            openPanelId = null;
+        } catch (err) {
+            toast('Failed to cancel: ' + err.message, true);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Confirm Cancellation';
+        }
+    };
+
+    async function restoreOrder(userId, orderId) {
+        if (!confirm('Reopen this cancelled order?\n\nThis will restore status to "Order Received" and reset cancellation.')) return;
+        try {
+            await db.ref('users/' + userId + '/orders/' + orderId).update({
+                status: 'Order Received',
+                cancelledAt: null,
+                cancelReason: null,
+                cancelledBy: null,
+                tokenStatus: 'Confirmed',
+                updatedAt: new Date().toISOString()
+            });
+            toast('Order restored to Order Received.');
+            openPanelId = null;
+        } catch (err) {
+            toast('Failed to restore: ' + err.message, true);
+        }
     }
 
     async function confirmToken(userId, orderId) {
@@ -1533,5 +1780,7 @@
         el._t = setTimeout(() => { el.style.opacity = '0'; }, 3000);
     }
 </script>
+</body>
+</html>
 </body>
 </html>
