@@ -953,8 +953,8 @@
                             </div>
 
                             <button type="button" class="youpi-pay-btn" style="padding:15px 22px; font-size:1rem;" onclick="openYoupiBalanceCheckout()">
-                                <span>Pay Securely via CODIV Gateway &rarr;</span>
-                                <span class="youpi-pay-badge">UPI</span>
+                                <span>Pay Securely via PayQ UPI Gateway &rarr;</span>
+                                <span class="youpi-pay-badge">AUTO</span>
                             </button>
                             <div style="margin-top:12px; text-align:center;">
                                 <button class="btn btn-outline btn-sm" onclick="cancelPaymentUI()">Cancel</button>
@@ -1638,8 +1638,8 @@
             </div>
 
             <button type="button" id="tokenGatewayBtn" class="youpi-pay-btn" style="padding:15px 22px; font-size:0.98rem;" onclick="openYoupiTokenCheckout()">
-                <span>Pay Deposit via CODIV Gateway &rarr;</span>
-                <span class="youpi-pay-badge">UPI</span>
+                <span>Pay Deposit via PayQ UPI Gateway &rarr;</span>
+                <span class="youpi-pay-badge">AUTO</span>
             </button>
             <button type="button" class="btn btn-outline btn-block btn-sm" style="margin-top:10px;" onclick="closeTokenModal()">Cancel</button>
         </div>
@@ -1760,13 +1760,13 @@
         </div>
     </div>
 
-    <!-- 6. YouPI-PG Hosted Checkout Modal -->
+    <!-- 6. PayQ UPI Auto-Verified Checkout Modal -->
     <div id="youpiCheckoutModal" class="modal-noir">
         <div class="modal-box youpi-modal-box">
             <div class="modal-header" style="margin-bottom:12px;">
                 <div>
-                    <h2 style="font-size:1.15rem; font-weight:800; margin:0;">YouPI-PG Secure Checkout</h2>
-                    <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0;">Direct UPI to <span id="youpiReceiverUpi" style="font-family:var(--font-mono); font-weight:600;">9798642195@fam</span></p>
+                    <h2 style="font-size:1.15rem; font-weight:800; margin:0;">PayQ Secure UPI Checkout</h2>
+                    <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0;">Auto-verified via PayQ webhook &bull; <span id="youpiReceiverUpi" style="font-family:var(--font-mono); font-weight:600;">9798642195@fam</span></p>
                 </div>
                 <button type="button" class="modal-close" onclick="closeYoupiCheckoutModal(true)">✕</button>
             </div>

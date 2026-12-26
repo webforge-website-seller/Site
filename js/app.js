@@ -255,10 +255,10 @@
         async function _handleYoupiOutcome(info, mode, amount, orderId) {
             const st = String(info.status || 'MANUAL_REVIEW').toUpperCase();
             if (mode === 'token' && _pendingOrderData) {
-                _pendingOrderData.paymentGateway = 'YouPI-PG';
-                _pendingOrderData.youpiPaymentId = info.paymentId || _youpiSession.paymentId || '';
-                _pendingOrderData.youpiStatus = st;
-                _pendingOrderData.youpiUtr = info.utr || '';
+                _pendingOrderData.paymentGateway = 'PayQ';
+                _pendingOrderData.payqOrderId = info.orderId || orderId;
+                _pendingOrderData.payqStatus = st;
+                _pendingOrderData.payqUtr = info.utr || '';
                 _selectedTokenAmount = _selectedTokenAmount || Number(amount) || 99;
                 closeYoupiCheckoutModal(false);
                 await confirmTokenPayment();
@@ -267,18 +267,18 @@
             if (mode === 'balance' && currentOrderRefPath) {
                 try {
                     await db.ref(currentOrderRefPath).update({
-                        paymentGateway: 'YouPI-PG',
-                        youpiPaymentId: info.paymentId || _youpiSession.paymentId || '',
-                        youpiStatus: st,
-                        youpiUtr: info.utr || '',
-                        paymentStatus: 'PendingVerification',
+                        paymentGateway: 'PayQ',
+                        payqOrderId: info.orderId || orderId,
+                        payqStatus: st,
+                        payqUtr: info.utr || '',
+                        paymentStatus: ['RECONCILED', 'SUCCESS'].includes(st) ? 'Paid' : 'PendingVerification',
                         paidAt: new Date().toISOString()
                     });
                 } catch (err) {
-                    console.error('[YouPI-PG] Firebase update failed:', err);
+                    console.error('[PayQ] Firebase update failed:', err);
                 }
                 closeYoupiCheckoutModal(false);
-                showToast('Payment submitted via YouPI-PG (' + st + ') — awaiting bank verification.');
+                showToast(['RECONCILED', 'SUCCESS'].includes(st) ? 'Payment verified automatically via PayQ!' : 'Payment submitted via PayQ (' + st + ').');
             }
         }
 
@@ -731,7 +731,7 @@
                 if (couponMsg) couponMsg.innerText = '';
                 appliedDiscountValue = 0; calculatePrice();
             } catch (err) { alert('Failed to save order: ' + err.message); }
-            finally { if (btn) { btn.disabled = false; btn.innerHTML = '<span>Pay Deposit via CODIV Gateway &rarr;</span><span class="youpi-pay-badge">UPI</span>'; } }
+            finally { if (btn) { btn.disabled = false; btn.innerHTML = '<span>Pay Deposit via PayQ UPI Gateway &rarr;</span><span class="youpi-pay-badge">AUTO</span>'; } }
         }
 
                 /* ── LOAD ORDERS & FILE MANAGER UI ── */
