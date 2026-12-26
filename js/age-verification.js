@@ -107,17 +107,18 @@
             termsAcceptedAt: acceptedAt
         });
 
-        // - Private owner-only compliance record stores DOB + immutable acceptance metadata
+        // - Private owner-only compliance record stores ONLY minimized eligibility & consent metadata
+        //   (raw Date of Birth is verified server-side and discarded — NOT persisted in Firebase RTDB)
         await db.ref('users/' + uid + '/compliance').set({
-            dob: dob,
             ageVerified18: true,
+            ageVerifiedAt: acceptedAt,
+            verificationPolicyVersion: verification.termsVersion || TERMS_VERSION,
             serverVerified: true,
             verificationToken: verification.verificationToken || '',
             termsVersion: verification.termsVersion || TERMS_VERSION,
             termsAccepted: true,
             termsAcceptedAt: acceptedAt,
-            ageConfirmed18: true,
-            ageConfirmedAt: acceptedAt
+            ageConfirmed18: true
         });
     }
 

@@ -12,9 +12,18 @@
         "compliance": {
           ".read": "auth != null && auth.uid == $uid",
           ".write": "auth != null && auth.uid == $uid && !data.exists()",
-          ".validate": "newData.hasChildren(['dob', 'ageVerified18', 'termsVersion', 'termsAccepted', 'termsAcceptedAt', 'ageConfirmed18']) && newData.child('ageVerified18').val() === true && newData.child('termsAccepted').val() === true && newData.child('ageConfirmed18').val() === true && newData.child('dob').isString() && newData.child('dob').val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+          ".validate": "!newData.hasChild('dob') && newData.hasChildren(['ageVerified18', 'ageVerifiedAt', 'termsVersion', 'termsAccepted', 'termsAcceptedAt', 'ageConfirmed18']) && newData.child('ageVerified18').val() === true && newData.child('termsAccepted').val() === true && newData.child('ageConfirmed18').val() === true"
+        },
+        "cookiePreferences": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.hasChildren(['essential', 'functional', 'analytics', 'marketing', 'policyVersion', 'consentTimestamp']) && newData.child('essential').val() === true"
         }
       }
+    },
+    "legalDocuments": {
+      ".read": "auth != null",
+      ".write": false
     },
     "siteStats": {
       ".read": true

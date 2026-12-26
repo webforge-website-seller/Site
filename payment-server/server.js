@@ -567,6 +567,34 @@ const server = http.createServer(async (req, res) => {
         return res.end(renderAdminHtml());
     }
 
+    // Public Legal Center Document Registry (drafts remain published: false until owner approval)
+    if (req.method === 'GET' && pathname === '/api/v1/legal/documents') {
+        return sendJson(req, res, 200, {
+            documents: [
+                { id: 'terms', type: 'terms_and_conditions', version: TERMS_VERSION, path: '/terms.html', effectiveDate: null, published: false },
+                { id: 'privacy', type: 'privacy_policy', version: TERMS_VERSION, path: '/privacy.html', effectiveDate: null, published: false },
+                { id: 'refund', type: 'refund_and_cancellation', version: TERMS_VERSION, path: '/refund-policy.html', effectiveDate: null, published: false },
+                { id: 'cookie', type: 'cookie_policy', version: TERMS_VERSION, path: '/cookie-policy.html', effectiveDate: null, published: false }
+            ]
+        });
+    }
+
+    // Admin Legal Acceptance & Age Verification Stats (never exposes raw DOB)
+    if (req.method === 'GET' && pathname === '/api/v1/admin/legal-stats') {
+        if (!isAdminAuthorized(req)) {
+            return sendJson(req, res, 401, { error: ADMIN_TOKEN ? 'Invalid ADMIN_TOKEN' : 'ADMIN_TOKEN not configured' });
+        }
+        return sendJson(req, res, 200, {
+            termsVersion: TERMS_VERSION,
+            totalVerifiedRegistrations: store.compliance.length,
+            recentAcceptances: store.compliance.slice(-20).map(r => ({
+                ageVerified18: r.ageVerified18,
+                termsVersion: r.termsVersion,
+                acceptedAt: r.acceptedAt
+            }))
+        });
+    }
+
     // Admin List
     if (req.method === 'GET' && pathname === '/api/v1/admin/payments') {
         if (!isAdminAuthorized(req)) {
