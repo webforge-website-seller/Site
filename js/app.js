@@ -108,7 +108,7 @@
          */
         const YOUPI_PG_CONFIG = {
             enabled: true,
-            gatewayUrl: '',            // e.g. 'https://your-youpi-pg.onrender.com'
+            gatewayUrl: 'https://codiv-payment-server.onrender.com',
             merchantId: '',            // Optional public X-Merchant-Id / publishable key
             currency: 'INR',
             pollIntervalMs: 3500
