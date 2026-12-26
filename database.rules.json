@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        "profile": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "!newData.hasChild('dob')"
+        },
+        "compliance": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && !data.exists()",
+          ".validate": "newData.hasChildren(['dob', 'ageVerified18', 'termsVersion', 'termsAccepted', 'termsAcceptedAt', 'ageConfirmed18']) && newData.child('ageVerified18').val() === true && newData.child('termsAccepted').val() === true && newData.child('ageConfirmed18').val() === true && newData.child('dob').isString() && newData.child('dob').val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+        }
+      }
+    },
+    "siteStats": {
+      ".read": true
+    },
+    "reviews": {
+      ".read": true
+    }
+  }
+}

@@ -33,7 +33,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'payments.json');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let store = { payments: {}, byOrderId: {}, webhooks: [] };
+let store = { payments: {}, byOrderId: {}, webhooks: [], compliance: [] };
 try {
     if (fs.existsSync(DATA_FILE)) {
         const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
@@ -41,6 +41,7 @@ try {
             store.payments = raw.payments || {};
             store.byOrderId = raw.byOrderId || {};
             store.webhooks = Array.isArray(raw.webhooks) ? raw.webhooks.slice(-50) : [];
+            store.compliance = Array.isArray(raw.compliance) ? raw.compliance.slice(-500) : [];
         }
     }
 } catch (err) {
@@ -50,10 +51,58 @@ try {
 function saveStore() {
     try {
         if (store.webhooks.length > 50) store.webhooks = store.webhooks.slice(-50);
+        if (store.compliance.length > 500) store.compliance = store.compliance.slice(-500);
         fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), 'utf8');
     } catch (err) {
         console.error('[payq-server] Failed to save store:', err.message);
     }
+}
+
+/* ── 18+ AGE VERIFICATION & RATE LIMITING ── */
+const TERMS_VERSION = '1.0';
+const UNDERAGE_MESSAGE = 'Sorry, you must be at least 18 years old to create a CODIV account. Registration is currently unavailable for users under 18.';
+const _authRateBuckets = new Map();
+
+function checkAuthRateLimit(ip) {
+    const now = Date.now();
+    const windowMs = 10 * 60 * 1000;
+    const maxReq = 20;
+    const entry = _authRateBuckets.get(ip) || { count: 0, resetAt: now + windowMs };
+    if (now > entry.resetAt) {
+        entry.count = 0;
+        entry.resetAt = now + windowMs;
+    }
+    entry.count += 1;
+    _authRateBuckets.set(ip, entry);
+    return entry.count <= maxReq;
+}
+
+function validateDobServer(dobStr) {
+    if (typeof dobStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dobStr.trim())) {
+        return { ok: false, code: 'INVALID_DOB', status: 400, error: 'Please enter a valid date of birth (YYYY-MM-DD).' };
+    }
+    const clean = dobStr.trim();
+    const [y, m, d] = clean.split('-').map(Number);
+    if (y < 1900 || m < 1 || m > 12 || d < 1 || d > 31) {
+        return { ok: false, code: 'INVALID_DOB', status: 400, error: 'Please enter a valid date of birth.' };
+    }
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== (m - 1) || dt.getUTCDate() !== d) {
+        return { ok: false, code: 'INVALID_DOB', status: 400, error: 'Please enter a valid calendar date of birth.' };
+    }
+    const now = new Date();
+    const ny = now.getUTCFullYear();
+    const nm = now.getUTCMonth() + 1;
+    const nd = now.getUTCDate();
+    if (y > ny || (y === ny && m > nm) || (y === ny && m === nm && d > nd)) {
+        return { ok: false, code: 'FUTURE_DOB', status: 400, error: 'Date of birth cannot be in the future.' };
+    }
+    let age = ny - y;
+    if (nm < m || (nm === m && nd < d)) age -= 1;
+    if (age < 18) {
+        return { ok: false, code: 'UNDERAGE', status: 403, error: UNDERAGE_MESSAGE };
+    }
+    return { ok: true, dob: clean, age };
 }
 
 function setCors(req, res) {
@@ -285,6 +334,63 @@ const server = http.createServer(async (req, res) => {
             webhooksReceived: store.webhooks.length,
             uptimeSec: Math.round(process.uptime())
         });
+    }
+
+    // Mandatory 18+ Age Verification & Terms Acceptance Gate
+    if (req.method === 'POST' && pathname === '/api/v1/auth/verify-registration') {
+        const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+        if (!checkAuthRateLimit(clientIp)) {
+            return sendJson(req, res, 429, { ok: false, code: 'RATE_LIMITED', error: 'Too many verification attempts. Please try again in a few minutes.' });
+        }
+        try {
+            const rawBody = await readRawBody(req);
+            const body = parseFormOrJson(rawBody, req.headers['content-type']);
+            const email = String(body.email || '').trim().toLowerCase();
+
+            // Strictly ignore any client-supplied age field — compute solely from DOB using UTC server clock
+            if (!body.dob) {
+                return sendJson(req, res, 400, { ok: false, code: 'MISSING_DOB', error: 'Date of Birth is required to create a CODIV account.' });
+            }
+            const dobCheck = validateDobServer(String(body.dob));
+            if (!dobCheck.ok) {
+                return sendJson(req, res, dobCheck.status, { ok: false, code: dobCheck.code, error: dobCheck.error });
+            }
+
+            if (body.acceptedTerms !== true && body.acceptedTerms !== 'true') {
+                return sendJson(req, res, 400, { ok: false, code: 'TERMS_REQUIRED', error: "You must read and agree to CODIV's Terms & Conditions to register." });
+            }
+            if (body.confirmedAge18 !== true && body.confirmedAge18 !== 'true') {
+                return sendJson(req, res, 400, { ok: false, code: 'AGE_CONFIRM_REQUIRED', error: 'You must confirm that you are at least 18 years old to register.' });
+            }
+
+            const acceptedAt = new Date().toISOString();
+            const verificationToken = crypto
+                .createHash('sha256')
+                .update(`${email}|${dobCheck.dob}|${TERMS_VERSION}|${acceptedAt}`)
+                .digest('hex')
+                .slice(0, 32);
+
+            // Data minimization: store only hashed references server-side (never raw DOB exposed)
+            store.compliance.push({
+                emailHash: email ? crypto.createHash('sha256').update(email).digest('hex').slice(0, 16) : null,
+                dobHash: crypto.createHash('sha256').update(dobCheck.dob).digest('hex').slice(0, 16),
+                ageVerified18: true,
+                termsVersion: TERMS_VERSION,
+                acceptedAt,
+                verificationToken
+            });
+            saveStore();
+
+            return sendJson(req, res, 200, {
+                ok: true,
+                ageVerified: true,
+                termsVersion: TERMS_VERSION,
+                acceptedAt,
+                verificationToken
+            });
+        } catch (err) {
+            return sendJson(req, res, 400, { ok: false, code: 'BAD_REQUEST', error: err.message });
+        }
     }
 
     // PayQ Webhook Receiver: accepts POST / AND POST /api/v1/payq/webhook

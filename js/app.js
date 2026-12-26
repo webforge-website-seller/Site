@@ -1539,12 +1539,55 @@
             catch (err) { showMsg('loginMsg', err.message, 'error'); } finally { btn.disabled = false; btn.innerHTML = 'Sign In'; }
         });
         document.getElementById('signupForm').addEventListener('submit', async function (e) {
-            e.preventDefault(); const btn = this.querySelector('button[type="submit"]');
-            const pwd = document.getElementById('signupPassword').value; const conf = document.getElementById('signupConfirm').value;
-            if (pwd !== conf) { showMsg('signupMsg', 'Passwords do not match', 'error'); return; }
-            btn.disabled = true; btn.innerHTML = 'Creating account...';
-            try { await auth.createUserWithEmailAndPassword(document.getElementById('signupEmail').value.trim(), pwd); showMsg('signupMsg', 'Account created!', 'success'); setTimeout(() => closeLoginModal(), 1200); }
-            catch (err) { showMsg('signupMsg', err.message, 'error'); } finally { btn.disabled = false; btn.innerHTML = 'Create Account'; }
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const email = document.getElementById('signupEmail').value.trim();
+            const dob = (document.getElementById('signupDob') || {}).value || '';
+            const pwd = document.getElementById('signupPassword').value;
+            const conf = document.getElementById('signupConfirm').value;
+            const acceptedTerms = Boolean((document.getElementById('signupTermsCheck') || {}).checked);
+            const confirmedAge18 = Boolean((document.getElementById('signupAgeCheck') || {}).checked);
+
+            if (!email) { showMsg('signupMsg', 'Please enter a valid email address.', 'error'); return; }
+            if (pwd.length < 6) { showMsg('signupMsg', 'Password must be at least 6 characters.', 'error'); return; }
+            if (pwd !== conf) { showMsg('signupMsg', 'Passwords do not match.', 'error'); return; }
+
+            // Client-side UX check
+            const clientCheck = CodivAgeVerify.validateClientInputs({ dob, acceptedTerms, confirmedAge18 });
+            if (!clientCheck.ok) {
+                showMsg('signupMsg', clientCheck.error, 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = 'Verifying eligibility...';
+            try {
+                // Mandatory backend server-side 18+ age verification BEFORE creating account
+                const verification = await CodivAgeVerify.verifyWithBackend({ email, dob: clientCheck.dob, acceptedTerms, confirmedAge18 });
+                if (!verification.ok) {
+                    showMsg('signupMsg', verification.error, 'error');
+                    return;
+                }
+
+                btn.innerHTML = 'Creating account...';
+                const cred = await auth.createUserWithEmailAndPassword(email, pwd);
+                try {
+                    await CodivAgeVerify.saveComplianceRecords(db, cred.user, {
+                        name: '',
+                        dob: clientCheck.dob,
+                        verification
+                    });
+                } catch (dbErr) {
+                    console.warn('[Compliance] Failed to save compliance record:', dbErr);
+                }
+                showMsg('signupMsg', 'Account created! Welcome to CODIV.', 'success');
+                setTimeout(() => closeLoginModal(), 1200);
+            } catch (err) {
+                showMsg('signupMsg', err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Create Account';
+            }
         });
         function showMsg(id, msg, type) {
             const el = document.getElementById(id); if (!el) return;
@@ -1735,6 +1778,7 @@
                 }
             });
 
+            if (typeof CodivAgeVerify !== 'undefined') CodivAgeVerify.setMaxDobToday('signupDob');
             loadReviews();
             loadSiteStats();
 

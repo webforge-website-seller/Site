@@ -774,19 +774,34 @@
 
             <!-- Sign Up Form -->
             <div id="signupTabContent" style="display:none;">
-                <form id="signUpForm" onsubmit="handleSignUp(event)">
-                    <div class="status-msg error" id="signupModalMsg" style="display:none;"></div>
+                <form id="signUpForm" onsubmit="handleSignUp(event)" novalidate>
+                    <div class="status-msg error" id="signupModalMsg" style="display:none;" role="alert" aria-live="polite"></div>
                     <div class="form-group" style="margin-bottom:14px;">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" id="signupName" class="form-input-boxed" required placeholder="Johnathan Doe">
+                        <label class="form-label" for="signupName">Full Name</label>
+                        <input type="text" id="signupName" class="form-input-boxed" required placeholder="Your full name">
                     </div>
                     <div class="form-group" style="margin-bottom:14px;">
-                        <label class="form-label">Email Address</label>
+                        <label class="form-label" for="signupEmail">Email Address</label>
                         <input type="email" id="signupEmail" class="form-input-boxed" required placeholder="name@domain.com">
                     </div>
-                    <div class="form-group" style="margin-bottom:20px;">
-                        <label class="form-label">Password</label>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label class="form-label" for="signupDob">Date of Birth <span style="color:var(--violet-primary);">*</span></label>
+                        <input type="date" id="signupDob" class="form-input-boxed" min="1900-01-01" required aria-required="true">
+                        <small class="dob-hint">You must be at least 18 years old to create a CODIV account.</small>
+                    </div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label class="form-label" for="signupPassword">Password</label>
                         <input type="password" id="signupPassword" class="form-input-boxed" required minlength="6" placeholder="Min. 6 characters">
+                    </div>
+                    <div class="consent-group" style="margin-bottom:18px;">
+                        <label class="consent-row" for="signupTermsCheck">
+                            <input type="checkbox" id="signupTermsCheck" required aria-required="true">
+                            <span>I have read and agree to CODIV's <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>.</span>
+                        </label>
+                        <label class="consent-row" for="signupAgeCheck">
+                            <input type="checkbox" id="signupAgeCheck" required aria-required="true">
+                            <span>I confirm that I am at least 18 years old.</span>
+                        </label>
                     </div>
                     <button type="submit" id="signupSubmitBtn" class="btn btn-violet" style="width:100%;">Create Client Account</button>
                 </form>
@@ -798,6 +813,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+    <script src="js/age-verification.js"></script>
 
     <script>
         const firebaseConfig = {
@@ -1145,22 +1161,58 @@
             }
         }
 
+        if (typeof CodivAgeVerify !== 'undefined') CodivAgeVerify.setMaxDobToday('signupDob');
+
         async function handleSignUp(e) {
             e.preventDefault();
             const name = document.getElementById('signupName').value.trim();
             const email = document.getElementById('signupEmail').value.trim();
+            const dob = (document.getElementById('signupDob') || {}).value || '';
             const pass = document.getElementById('signupPassword').value;
+            const acceptedTerms = Boolean((document.getElementById('signupTermsCheck') || {}).checked);
+            const confirmedAge18 = Boolean((document.getElementById('signupAgeCheck') || {}).checked);
             const msg = document.getElementById('signupModalMsg');
             const btn = document.getElementById('signupSubmitBtn');
 
-            btn.disabled = true;
-            btn.textContent = 'Creating Account...';
             msg.style.display = 'none';
+            if (!name || !email) {
+                msg.textContent = 'Please enter your name and email address.';
+                msg.style.display = 'block';
+                return;
+            }
+            if (pass.length < 6) {
+                msg.textContent = 'Password must be at least 6 characters.';
+                msg.style.display = 'block';
+                return;
+            }
+
+            const clientCheck = CodivAgeVerify.validateClientInputs({ dob, acceptedTerms, confirmedAge18 });
+            if (!clientCheck.ok) {
+                msg.textContent = clientCheck.error;
+                msg.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Verifying Eligibility...';
 
             try {
+                // Mandatory backend 18+ verification before creating account
+                const verification = await CodivAgeVerify.verifyWithBackend({ email, dob: clientCheck.dob, acceptedTerms, confirmedAge18 });
+                if (!verification.ok) {
+                    msg.textContent = verification.error;
+                    msg.style.display = 'block';
+                    return;
+                }
+
+                btn.textContent = 'Creating Account...';
                 const cred = await auth.createUserWithEmailAndPassword(email, pass);
                 await cred.user.updateProfile({ displayName: name });
-                await db.ref('users/' + cred.user.uid + '/profile').set({ name, email });
+                await CodivAgeVerify.saveComplianceRecords(db, cred.user, {
+                    name,
+                    dob: clientCheck.dob,
+                    verification
+                });
                 closeLoginModal();
             } catch (err) {
                 msg.textContent = err.message;

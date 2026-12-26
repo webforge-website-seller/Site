@@ -3603,3 +3603,55 @@ select {
   margin-top: 14px;
   flex-wrap: wrap;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   18+ AGE VERIFICATION & TERMS CHECKBOXES (SIGNUP)
+   ═══════════════════════════════════════════════════════════════ */
+.consent-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(124, 58, 237, 0.045);
+  border: 1px solid rgba(124, 58, 237, 0.14);
+}
+
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.consent-row input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--violet-primary);
+  cursor: pointer;
+}
+
+.consent-row a {
+  color: var(--violet-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.consent-row a:hover {
+  color: #4c1d95;
+}
+
+.dob-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}

@@ -1475,6 +1475,7 @@
                     <a class="footer-link" href="INTEGRATION-GUIDE.html">API Guide</a>
                     <a class="footer-link" href="analytics.html">Analytics</a>
                     <a class="footer-link" href="admin.html">Admin Console</a>
+                    <a class="footer-link" href="terms.html">Terms &amp; Conditions</a>
                 </div>
             </div>
 
@@ -1528,21 +1529,36 @@
 
             <!-- Sign Up Tab -->
             <div id="signupTab" class="tab-content-noir">
-                <form id="signupForm">
-                    <div class="auth-msg-noir" id="signupMsg"></div>
+                <form id="signupForm" novalidate>
+                    <div class="auth-msg-noir" id="signupMsg" role="alert" aria-live="polite"></div>
                     <div class="form-group">
                         <label class="form-label" for="signupEmail">Email Address</label>
-                        <input type="email" id="signupEmail" class="form-input" placeholder="your@email.com" required>
+                        <input type="email" id="signupEmail" class="form-input" placeholder="your@email.com" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signupDob">Date of Birth <span style="color:var(--violet-primary);">*</span></label>
+                        <input type="date" id="signupDob" class="form-input" min="1900-01-01" required aria-required="true" aria-describedby="signupDobHint">
+                        <small id="signupDobHint" class="dob-hint">You must be at least 18 years old to create a CODIV account.</small>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="signupPassword">Password (min 6 chars)</label>
-                        <input type="password" id="signupPassword" class="form-input" placeholder="••••••••" minlength="6" required>
+                        <input type="password" id="signupPassword" class="form-input" placeholder="••••••••" minlength="6" required autocomplete="new-password">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="signupConfirm">Confirm Password</label>
-                        <input type="password" id="signupConfirm" class="form-input" placeholder="••••••••" minlength="6" required>
+                        <input type="password" id="signupConfirm" class="form-input" placeholder="••••••••" minlength="6" required autocomplete="new-password">
                     </div>
-                    <button type="submit" class="btn btn-violet btn-block btn-lg" style="margin-top:12px;">Create Account</button>
+                    <div class="consent-group">
+                        <label class="consent-row" for="signupTermsCheck">
+                            <input type="checkbox" id="signupTermsCheck" required aria-required="true">
+                            <span>I have read and agree to CODIV's <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>.</span>
+                        </label>
+                        <label class="consent-row" for="signupAgeCheck">
+                            <input type="checkbox" id="signupAgeCheck" required aria-required="true">
+                            <span>I confirm that I am at least 18 years old.</span>
+                        </label>
+                    </div>
+                    <button type="submit" id="signupSubmitBtnHome" class="btn btn-violet btn-block btn-lg" style="margin-top:12px;">Create Account</button>
                 </form>
             </div>
         </div>
@@ -1830,6 +1846,7 @@
     <!-- Separated Application Logic Module (Firebase, Orders, Tracker, UPI, Modals) -->
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="js/qrcode.min.js"></script>
+    <script src="js/age-verification.js"></script>
     <script src="js/app.js"></script>
 
     <!-- Integrated n8n AI Chat Assistant -->
