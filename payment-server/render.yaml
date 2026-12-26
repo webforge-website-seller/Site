@@ -8,11 +8,15 @@ services:
     startCommand: node server.js
     healthCheckPath: /health
     envVars:
-      - key: PAYQ_API_KEY
+      - key: PAYQ_USER_TOKEN
+        sync: false
+      - key: PAYQ_WEBHOOK_SECRET
         sync: false
       - key: MERCHANT_NAME
         value: CODIV OS
       - key: ALLOWED_ORIGINS
         value: https://codiv.codiv.workers.dev
+      - key: SITE_RETURN_URL
+        value: https://codiv.codiv.workers.dev/
       - key: ADMIN_TOKEN
         generateValue: true

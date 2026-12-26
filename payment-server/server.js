@@ -1,20 +1,14 @@
 /**
- * CODIV OS — PayQ (payq.cc) Backend Payment Server
+ * CODIV OS — Official PayQ (https://payq.cc/api) Backend Payment Server
  * Zero external dependencies (pure Node.js built-ins).
  *
- * Keeps PAYQ_API_KEY securely server-side on Render (NEVER in frontend JS).
+ * Implements exact PayQ merchant API documentation:
+ *   - POST https://payq.cc/api/create-order        (application/x-www-form-urlencoded)
+ *   - POST https://payq.cc/api/check-order-status  (application/x-www-form-urlencoded)
+ *   - Webhook POST receiver (application/x-www-form-urlencoded) on BOTH / and /api/v1/payq/webhook
+ *   - HMAC-SHA256 signature verification (PAYQ_WEBHOOK_SECRET) + /check-order-status verification fallback
  *
- * Endpoints:
- *   GET  /health
- *   POST /api/v1/payments                  -> Creates order via https://api.payq.cc/v1/orders
- *   GET  /api/v1/payments/:id              -> Returns live payment status (auto-updated by PayQ webhook)
- *   GET  /checkout/:id                     -> Hosted PayQ UPI QR checkout with live auto-polling
- *   POST /api/v1/checkout/:id/cancel       -> Cancels session
- *   POST /api/v1/payq/webhook              -> PayQ webhook receiver (auto-verifies payment!)
- *   POST /                                 -> Also accepts PayQ webhook if root URL was configured
- *   GET  /admin                            -> Admin dashboard (protected by ADMIN_TOKEN)
- *   GET  /api/v1/admin/payments            -> List all payments & recent webhook logs
- *   POST /api/v1/admin/payments/:id/verify -> Manual override if needed
+ * Secrets stay STRICTLY in Render Environment Variables — NEVER in frontend JS or git!
  */
 
 const http = require('http');
@@ -25,27 +19,27 @@ const path = require('path');
 
 const PORT = Number(process.env.PORT || 7000);
 const BIND_HOST = process.env.BIND_HOST || '0.0.0.0';
-const PAYQ_API_KEY = (process.env.PAYQ_API_KEY || '').trim();
-const PAYQ_API_BASE = (process.env.PAYQ_API_BASE || 'https://api.payq.cc').replace(/\/+$/, '');
+const PAYQ_USER_TOKEN = (process.env.PAYQ_USER_TOKEN || process.env.PAYQ_API_KEY || '').trim();
+const PAYQ_WEBHOOK_SECRET = (process.env.PAYQ_WEBHOOK_SECRET || '').trim();
+const PAYQ_API_BASE = (process.env.PAYQ_API_BASE || 'https://payq.cc/api').replace(/\/+$/, '');
+const DEFAULT_CUSTOMER_MOBILE = (process.env.DEFAULT_CUSTOMER_MOBILE || '9798642195').replace(/\D/g, '').slice(-10) || '9798642195';
 const MERCHANT_NAME = process.env.MERCHANT_NAME || 'CODIV OS';
-const FALLBACK_UPI_ID = process.env.UPI_ID || '9798642195@fam';
-const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').replace(/\/+$/, '');
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '*').split(',').map(s => s.trim()).filter(Boolean);
-const SESSION_TTL_SEC = Number(process.env.SESSION_TTL_SEC || 600);
+const SITE_RETURN_URL = (process.env.SITE_RETURN_URL || 'https://codiv.codiv.workers.dev/').trim();
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
+const SESSION_TTL_MS = 30 * 60 * 1000; // PayQ 30-minute order timeout
 
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'payments.json');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let store = { payments: {}, byOrderId: {}, idempotency: {}, webhooks: [] };
+let store = { payments: {}, byOrderId: {}, webhooks: [] };
 try {
     if (fs.existsSync(DATA_FILE)) {
         const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
         if (raw && typeof raw === 'object') {
             store.payments = raw.payments || {};
             store.byOrderId = raw.byOrderId || {};
-            store.idempotency = raw.idempotency || {};
             store.webhooks = Array.isArray(raw.webhooks) ? raw.webhooks.slice(-50) : [];
         }
     }
@@ -60,15 +54,6 @@ function saveStore() {
     } catch (err) {
         console.error('[payq-server] Failed to save store:', err.message);
     }
-}
-
-function escHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }
 
 function setCors(req, res) {
@@ -89,49 +74,53 @@ function sendJson(req, res, statusCode, payload) {
     res.end(JSON.stringify(payload));
 }
 
-function readJsonBody(req) {
+function readRawBody(req) {
     return new Promise((resolve, reject) => {
         let body = '';
         req.on('data', chunk => {
             body += chunk;
-            if (body.length > 1024 * 128) {
+            if (body.length > 1024 * 256) {
                 reject(new Error('Payload too large'));
                 req.destroy();
             }
         });
-        req.on('end', () => {
-            if (!body.trim()) return resolve({});
-            try {
-                resolve(JSON.parse(body));
-            } catch {
-                reject(new Error('Invalid JSON body'));
-            }
-        });
+        req.on('end', () => resolve(body));
         req.on('error', reject);
     });
 }
 
-function getBaseUrl(req) {
-    if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL;
-    const proto = (req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
-    const host = req.headers['x-forwarded-host'] || req.headers.host || ('localhost:' + PORT);
-    return `${proto}://${host}`;
+function parseFormOrJson(raw, contentType) {
+    const ct = String(contentType || '').toLowerCase();
+    if (!raw || !raw.trim()) return {};
+    if (ct.includes('application/json') || raw.trim().startsWith('{')) {
+        try { return JSON.parse(raw); } catch { /* fall through */ }
+    }
+    const params = new URLSearchParams(raw);
+    const obj = {};
+    for (const [k, v] of params.entries()) obj[k] = v;
+    return obj;
 }
 
-function callPayqCreateOrder(payload) {
+function phpHttpBuildQuery(obj) {
+    // Match PHP's http_build_query encoding for HMAC-SHA256 verification
+    return Object.keys(obj)
+        .map(k => encodeURIComponent(k).replace(/%20/g, '+') + '=' + encodeURIComponent(obj[k]).replace(/%20/g, '+'))
+        .join('&');
+}
+
+function callPayqForm(endpointPath, paramsObj) {
     return new Promise((resolve, reject) => {
-        const target = new URL(PAYQ_API_BASE + '/v1/orders');
-        const bodyStr = JSON.stringify(payload);
+        const target = new URL(PAYQ_API_BASE + endpointPath);
+        const bodyStr = new URLSearchParams(paramsObj).toString();
         const options = {
             method: 'POST',
             hostname: target.hostname,
             port: target.port || (target.protocol === 'https:' ? 443 : 80),
             path: target.pathname + target.search,
             headers: {
-                'Authorization': `Bearer ${PAYQ_API_KEY}`,
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded',
                 'Content-Length': Buffer.byteLength(bodyStr),
-                'User-Agent': 'CODIV-PayQ-Server/1.0'
+                'User-Agent': 'CODIV-PayQ-Server/2.0'
             },
             timeout: 15000
         };
@@ -145,7 +134,7 @@ function callPayqCreateOrder(payload) {
                 resolve({ status: res.statusCode || 500, data: parsed });
             });
         });
-        req.on('timeout', () => { req.destroy(new Error('PayQ API request timed out')); });
+        req.on('timeout', () => req.destroy(new Error('PayQ API timed out')));
         req.on('error', reject);
         req.write(bodyStr);
         req.end();
@@ -170,164 +159,34 @@ function isAdminAuthorized(req) {
     return crypto.timingSafeEqual(Buffer.from(auth), Buffer.from(expected));
 }
 
-function handlePayqWebhook(req, res, body) {
-    // Support common PayQ webhook shapes
-    const inner = (body && typeof body.data === 'object' && body.data) ? body.data : body;
-    const rawOrderId = String(inner.order_id || inner.orderId || body.order_id || body.orderId || '').trim();
-    const rawStatus = String(inner.status || body.status || body.event || '').trim().toLowerCase();
-    const utr = String(inner.utr || inner.txn_id || inner.transaction_id || inner.rrn || body.utr || body.txn_id || '').trim();
-
-    store.webhooks.push({
-        receivedAt: new Date().toISOString(),
-        path: req.url,
-        orderId: rawOrderId || null,
-        status: rawStatus || null,
-        utr: utr || null
-    });
-
-    if (!rawOrderId) {
-        saveStore();
-        return sendJson(req, res, 200, { ok: true, note: 'Webhook logged (no order_id found)' });
-    }
-
-    const paymentId = store.byOrderId[rawOrderId];
-    const p = paymentId ? store.payments[paymentId] : null;
-    if (!p) {
-        saveStore();
-        return sendJson(req, res, 200, { ok: true, note: 'Order not in local store', orderId: rawOrderId });
-    }
-
-    if (utr) p.utr = utr;
-    p.payqStatus = rawStatus || p.payqStatus;
-    p.webhookReceivedAt = new Date().toISOString();
-    p.updatedAt = p.webhookReceivedAt;
-
-    if (['paid', 'success', 'succeeded', 'completed', 'confirmed', 'settled', 'payment.success', 'payment.completed', 'order.paid'].includes(rawStatus)) {
-        p.status = 'RECONCILED';
-        p.completedAt = p.updatedAt;
-    } else if (['failed', 'payment.failed', 'order.failed'].includes(rawStatus)) {
-        p.status = 'FAILED';
-    } else if (['expired', 'order.expired'].includes(rawStatus)) {
-        p.status = 'EXPIRED';
-    } else if (['cancelled', 'canceled'].includes(rawStatus)) {
-        p.status = 'CANCELLED';
-    }
-
-    saveStore();
-    console.log(`[payq-webhook] Order ${rawOrderId} -> ${p.status} (raw: ${rawStatus}, utr: ${utr || 'n/a'})`);
-    return sendJson(req, res, 200, { ok: true, orderId: rawOrderId, status: p.status });
-}
-
-function renderCheckoutHtml(p, baseUrl) {
-    const upiUri = p.qrString || `upi://pay?pa=${encodeURIComponent(FALLBACK_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${encodeURIComponent(Number(p.amount).toFixed(2))}&cu=INR&tn=${encodeURIComponent(p.orderId)}`;
-    const upiBase = upiUri.replace(/^upi:\/\/pay\?/, '');
-    const gpayUri = 'tez://upi/pay?' + upiBase;
-    const phonepeUri = 'phonepe://pay?' + upiBase;
-    const paytmUri = 'paytmmp://pay?' + upiBase;
-    const qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=' + encodeURIComponent(upiUri);
-    const paid = ['RECONCILED', 'SUCCESS'].includes(p.status);
-    const closed = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(p.status);
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PayQ UPI Checkout — ${escHtml(p.orderId)}</title>
-<style>
-  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-  body{margin:0;padding:16px;background:#f4f1ea;color:#18181b;min-height:100vh;display:flex;align-items:center;justify-content:center}
-  .card{width:100%;max-width:440px;background:#fff;border-radius:20px;padding:22px;border:1px solid #e5e7eb;box-shadow:0 16px 40px -12px rgba(0,0,0,.1)}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .brand{font-weight:800;font-size:15px}
-  .meta{font-size:12px;color:#6b7280;font-family:monospace}
-  .amt{font-size:30px;font-weight:800;color:#4c1d95;margin:4px 0}
-  .pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#ede9fe;color:#6d28d9;font-family:monospace}
-  .pill.ok{background:#d1fae5;color:#047857}
-  .pill.err{background:#fee2e2;color:#b91c1c}
-  .qrbox{background:#f9fafb;border:1px solid #e5e7eb;border-radius:16px;padding:16px;text-align:center;margin:14px 0}
-  .qrbox img{width:200px;height:200px;border-radius:12px;background:#fff;padding:6px}
-  .timer{font-family:monospace;font-size:12px;color:#6b7280;margin-top:8px}
-  .apps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-  .app{display:block;text-align:center;padding:10px 8px;border-radius:10px;border:1px solid #e5e7eb;text-decoration:none;color:#18181b;font-size:13px;font-weight:700;background:#fff}
-  .app:hover{border-color:#7c3aed;color:#7c3aed}
-  .live{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;font-size:12px;font-weight:700;margin-top:12px}
-  .dot{width:8px;height:8px;border-radius:50%;background:#7c3aed;animation:pulse 1.4s infinite}
-  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
-  .okbox{background:#d1fae5;color:#065f46;border-radius:14px;padding:18px;text-align:center;font-size:14px;line-height:1.5;margin-top:12px}
-  .errbox{background:#fee2e2;color:#991b1b;border-radius:14px;padding:16px;text-align:center;font-size:13px;margin-top:12px}
-  .note{font-size:11px;color:#6b7280;text-align:center;margin-top:12px;line-height:1.45}
-</style>
-</head>
-<body>
-<div class="card">
-  <div class="top">
-    <div>
-      <div class="brand">${escHtml(MERCHANT_NAME)} &bull; PayQ UPI</div>
-      <div class="meta">${escHtml(p.orderId)}</div>
-    </div>
-    <span class="pill ${paid ? 'ok' : closed ? 'err' : ''}" id="statusPill">${escHtml(p.status)}</span>
-  </div>
-  <div class="amt">&#8377;${escHtml(Number(p.amount).toLocaleString('en-IN'))}</div>
-  <div id="content">
-  ${paid ? `
-    <div class="okbox"><strong>Payment Verified Automatically!</strong><br>UTR: <code>${escHtml(p.utr || 'Verified by PayQ')}</code><br>Completing your order...</div>
-  ` : closed ? `
-    <div class="errbox">This payment session is <strong>${escHtml(p.status)}</strong>. Close and retry to generate a new QR.</div>
-  ` : `
-    <div class="qrbox">
-      <img src="${escHtml(qrApiUrl)}" alt="PayQ Dynamic UPI QR">
-      <div class="timer" id="timer">Checking payment automatically...</div>
-    </div>
-    <div class="apps">
-      <a class="app" href="${escHtml(gpayUri)}">Google Pay</a>
-      <a class="app" href="${escHtml(phonepeUri)}">PhonePe</a>
-      <a class="app" href="${escHtml(paytmUri)}">Paytm</a>
-      <a class="app" href="${escHtml(upiUri)}">Any UPI App</a>
-    </div>
-    <div class="live"><span class="dot"></span> Auto-verifying payment via PayQ webhook</div>
-    <div class="note">Pay the exact amount shown above. This screen confirms automatically within seconds after payment — no UTR needed!</div>
-  `}
-  </div>
-</div>
-<script>
-const statusUrl = ${JSON.stringify(baseUrl + '/api/v1/payments/' + p.paymentId)};
-const expiresAt = ${JSON.stringify(p.expiresAt || '')};
-const alreadyDone = ${JSON.stringify(paid || closed)};
-if (!alreadyDone) {
-  function tickTimer() {
-    if (!expiresAt) return;
-    const left = Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));
-    const m = Math.floor(left / 60);
-    const s = String(left % 60).padStart(2, '0');
-    const tEl = document.getElementById('timer');
-    if (tEl) tEl.textContent = left > 0 ? ('QR expires in ' + m + ':' + s) : 'QR expired — please retry';
-  }
-  tickTimer();
-  setInterval(tickTimer, 1000);
-  const poll = setInterval(async () => {
+async function verifyStatusWithPayq(p) {
+    if (!PAYQ_USER_TOKEN || !p || !p.payqOrderId) return p;
+    // Throttle status checks to max once every 6 seconds per order (respects 60 req/min limit)
+    if (p.lastCheckedAt && (Date.now() - Date.parse(p.lastCheckedAt)) < 6000) return p;
+    p.lastCheckedAt = new Date().toISOString();
     try {
-      const r = await fetch(statusUrl);
-      if (!r.ok) return;
-      const d = await r.json();
-      const st = String(d.status || '').toUpperCase();
-      const pill = document.getElementById('statusPill');
-      if (pill) pill.textContent = st;
-      if (st === 'RECONCILED' || st === 'SUCCESS') {
-        clearInterval(poll);
-        if (pill) pill.className = 'pill ok';
-        document.getElementById('content').innerHTML = '<div class="okbox"><strong>Payment Verified Automatically!</strong><br>UTR: <code>' + (d.utr || 'Verified by PayQ') + '</code><br>Completing your order...</div>';
-      } else if (['FAILED','EXPIRED','CANCELLED'].includes(st)) {
-        clearInterval(poll);
-        if (pill) pill.className = 'pill err';
-        document.getElementById('content').innerHTML = '<div class="errbox">Session ended (' + st + '). Please close and retry.</div>';
-      }
-    } catch (_) {}
-  }, 2500);
-}
-</script>
-</body>
-</html>`;
+        const resp = await callPayqForm('/check-order-status', {
+            user_token: PAYQ_USER_TOKEN,
+            order_id: p.payqOrderId
+        });
+        const d = resp.data || {};
+        const topStatus = String(d.status || '').toUpperCase();
+        const inner = d.result || {};
+        const txnStatus = String(inner.txnStatus || inner.status || '').toUpperCase();
+        if (inner.utr) p.utr = String(inner.utr);
+        p.payqRawStatus = topStatus || txnStatus;
+        if (topStatus === 'COMPLETED' || txnStatus === 'COMPLETED' || txnStatus === 'SUCCESS') {
+            p.status = 'RECONCILED';
+            p.completedAt = p.completedAt || new Date().toISOString();
+        } else if (topStatus === 'FAILURE' || txnStatus === 'FAILED') {
+            p.status = 'FAILED';
+        }
+        p.updatedAt = new Date().toISOString();
+        saveStore();
+    } catch (err) {
+        console.warn('[payq-status-check] Failed:', err.message);
+    }
+    return p;
 }
 
 function renderAdminHtml() {
@@ -356,7 +215,10 @@ function renderAdminHtml() {
 <body>
 <div class="wrap">
   <h1>CODIV PayQ Server — Admin</h1>
-  <div class="sub">Gateway: <strong>PayQ (payq.cc)</strong> &bull; API Key configured: <strong>${PAYQ_API_KEY ? 'YES' : 'NO (set PAYQ_API_KEY env var)'}</strong></div>
+  <div class="sub">
+    API Token (<code>PAYQ_USER_TOKEN</code>): <strong>${PAYQ_USER_TOKEN ? 'CONFIGURED' : 'MISSING'}</strong> &bull;
+    Webhook Secret (<code>PAYQ_WEBHOOK_SECRET</code>): <strong>${PAYQ_WEBHOOK_SECRET ? 'CONFIGURED' : 'FALLBACK TO /check-order-status'}</strong>
+  </div>
   <div class="bar">
     <input id="tok" type="password" placeholder="ADMIN_TOKEN">
     <button onclick="load()">Load Payments &amp; Webhooks</button>
@@ -373,16 +235,16 @@ async function load(){
   let html = '<h3>Payments</h3>';
   if(!data.payments.length){html+='<p>No payment sessions yet.</p>';}
   else {
-    html+='<table><tr><th>Order</th><th>Amount</th><th>Status</th><th>UTR</th><th>Actions</th></tr>' +
-      data.payments.map(p=>'<tr><td><code>'+p.orderId+'</code></td><td>&#8377;'+p.amount+'</td><td><strong>'+p.status+'</strong></td><td><code>'+(p.utr||'—')+'</code></td><td>'+
+    html+='<table><tr><th>Order ID</th><th>Amount</th><th>Status</th><th>UTR</th><th>Actions</th></tr>' +
+      data.payments.map(p=>'<tr><td><code>'+p.payqOrderId+'</code><br><small>'+p.orderId+'</small></td><td>&#8377;'+p.amount+'</td><td><strong>'+p.status+'</strong></td><td><code>'+(p.utr||'—')+'</code></td><td>'+
       '<button class="ok" onclick="act(\\''+p.paymentId+'\\',\\'RECONCILED\\')">Mark Paid</button> '+
       '<button class="bad" onclick="act(\\''+p.paymentId+'\\',\\'FAILED\\')">Reject</button></td></tr>').join('') + '</table>';
   }
   html += '<h3>Recent PayQ Webhooks</h3>';
   if(!data.webhooks || !data.webhooks.length){html+='<p>No webhooks received yet.</p>';}
   else {
-    html+='<table><tr><th>Time</th><th>Order</th><th>Status</th><th>UTR</th></tr>' +
-      data.webhooks.slice().reverse().map(w=>'<tr><td>'+w.receivedAt+'</td><td><code>'+(w.orderId||'—')+'</code></td><td>'+(w.status||'—')+'</td><td><code>'+(w.utr||'—')+'</code></td></tr>').join('') + '</table>';
+    html+='<table><tr><th>Time</th><th>Order</th><th>Status</th><th>UTR</th><th>Verified</th></tr>' +
+      data.webhooks.slice().reverse().map(w=>'<tr><td>'+w.receivedAt+'</td><td><code>'+(w.orderId||'—')+'</code></td><td>'+(w.status||'—')+'</td><td><code>'+(w.utr||'—')+'</code></td><td>'+(w.verified?'YES':'NO')+'</td></tr>').join('') + '</table>';
   }
   out.innerHTML = html;
 }
@@ -415,8 +277,9 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 200, {
             ok: true,
             service: 'codiv-payq-server',
-            gateway: 'payq.cc',
-            payqConfigured: Boolean(PAYQ_API_KEY),
+            apiBase: PAYQ_API_BASE,
+            payqConfigured: Boolean(PAYQ_USER_TOKEN),
+            webhookSecretConfigured: Boolean(PAYQ_WEBHOOK_SECRET),
             merchantName: MERCHANT_NAME,
             totalSessions: Object.keys(store.payments).length,
             webhooksReceived: store.webhooks.length,
@@ -424,86 +287,142 @@ const server = http.createServer(async (req, res) => {
         });
     }
 
-    // PayQ Webhook Receiver (accepts both /api/v1/payq/webhook AND root POST /)
+    // PayQ Webhook Receiver: accepts POST / AND POST /api/v1/payq/webhook
     if (req.method === 'POST' && (pathname === '/api/v1/payq/webhook' || pathname === '/payq/webhook' || pathname === '/webhook' || pathname === '/')) {
         try {
-            const body = await readJsonBody(req);
-            return handlePayqWebhook(req, res, body);
-        } catch (err) {
-            return sendJson(req, res, 400, { error: err.message });
-        }
-    }
+            const rawBody = await readRawBody(req);
+            const data = parseFormOrJson(rawBody, req.headers['content-type']);
+            const receivedHash = String(data.hash || '').trim();
+            const unsigned = Object.assign({}, data);
+            delete unsigned.hash;
 
-    // Create PayQ order: POST /api/v1/payments
-    if (req.method === 'POST' && pathname === '/api/v1/payments') {
-        try {
-            const body = await readJsonBody(req);
-            const idemKey = req.headers['idempotency-key'] ? String(req.headers['idempotency-key']).trim() : '';
-            if (idemKey && store.idempotency[idemKey]) {
-                const existing = checkExpiry(store.payments[store.idempotency[idemKey]]);
-                if (existing && !['EXPIRED', 'CANCELLED', 'FAILED'].includes(existing.status)) {
-                    return sendJson(req, res, 200, existing);
+            let verified = false;
+            if (PAYQ_WEBHOOK_SECRET && receivedHash) {
+                const expectedHash = crypto
+                    .createHmac('sha256', PAYQ_WEBHOOK_SECRET)
+                    .update(phpHttpBuildQuery(unsigned))
+                    .digest('hex');
+                if (expectedHash.length === receivedHash.length &&
+                    crypto.timingSafeEqual(Buffer.from(expectedHash, 'utf8'), Buffer.from(receivedHash, 'utf8'))) {
+                    verified = true;
+                } else {
+                    store.webhooks.push({
+                        receivedAt: new Date().toISOString(),
+                        orderId: data.order_id || null,
+                        status: 'INVALID_SIGNATURE',
+                        utr: data.utr || null,
+                        verified: false
+                    });
+                    saveStore();
+                    return sendJson(req, res, 401, { status: 'invalid_signature' });
                 }
             }
 
-            if (!PAYQ_API_KEY) {
-                return sendJson(req, res, 503, { error: 'PAYQ_API_KEY is not configured in Render Environment Variables.' });
+            const orderId = String(data.order_id || data.orderId || '').trim();
+            const status = String(data.status || '').trim().toUpperCase();
+            const utr = String(data.utr || '').trim();
+
+            store.webhooks.push({
+                receivedAt: new Date().toISOString(),
+                orderId: orderId || null,
+                status: status || null,
+                utr: utr || null,
+                verified
+            });
+
+            const paymentId = orderId ? store.byOrderId[orderId] : null;
+            const p = paymentId ? store.payments[paymentId] : null;
+            if (p) {
+                if (verified) {
+                    if (utr) p.utr = utr;
+                    if (status === 'SUCCESS' || status === 'COMPLETED') {
+                        p.status = 'RECONCILED';
+                        p.completedAt = new Date().toISOString();
+                    } else if (status === 'FAILURE' || status === 'FAILED') {
+                        p.status = 'FAILED';
+                    }
+                    p.updatedAt = new Date().toISOString();
+                } else {
+                    // No PAYQ_WEBHOOK_SECRET set yet: never trust raw webhook alone — confirm directly via PayQ API!
+                    p.lastCheckedAt = null;
+                    await verifyStatusWithPayq(p);
+                }
             }
 
-            const orderId = String(body.orderId || '').trim();
+            saveStore();
+            return sendJson(req, res, 200, { status: 'success' });
+        } catch (err) {
+            return sendJson(req, res, 400, { status: 'error', error: err.message });
+        }
+    }
+
+    // Create PayQ Order: POST /api/v1/payments
+    if (req.method === 'POST' && pathname === '/api/v1/payments') {
+        try {
+            const rawBody = await readRawBody(req);
+            const body = parseFormOrJson(rawBody, req.headers['content-type']);
+
+            if (!PAYQ_USER_TOKEN) {
+                return sendJson(req, res, 503, { error: 'PAYQ_USER_TOKEN is not set in Render Environment Variables.' });
+            }
+
+            const refOrderId = String(body.orderId || ('ORD_' + Date.now())).trim();
             const amountNum = Number(body.amount);
-            if (!orderId || !Number.isFinite(amountNum) || amountNum <= 0) {
-                return sendJson(req, res, 400, { error: 'orderId and positive amount are required.' });
+            if (!Number.isFinite(amountNum) || amountNum < 1) {
+                return sendJson(req, res, 400, { error: 'Amount must be at least ₹1.00.' });
             }
 
-            const baseUrl = getBaseUrl(req);
-            const payqPayload = {
-                order_id: orderId,
-                amount: Number(amountNum.toFixed(2)),
-                currency: String(body.currency || 'INR').toUpperCase(),
-                note: String(body.description || ('CODIV Order ' + orderId)).slice(0, 120),
-                webhook_url: `${baseUrl}/api/v1/payq/webhook`,
-                expires_in: SESSION_TTL_SEC
-            };
+            // Always generate unique PayQ order_id to avoid "Order_id Already Exist"
+            const safeSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+            const payqOrderId = `ORD_${Date.now()}_${safeSuffix}`;
 
-            const payqResp = await callPayqCreateOrder(payqPayload);
-            if (payqResp.status < 200 || payqResp.status >= 300) {
-                console.error('[payq-server] PayQ API error:', payqResp.status, payqResp.data);
-                return sendJson(req, res, 502, {
-                    error: (payqResp.data && (payqResp.data.message || payqResp.data.error)) || ('PayQ API returned HTTP ' + payqResp.status)
+            const rawMobile = String((body.customer && body.customer.phoneNumber) || body.customer_mobile || DEFAULT_CUSTOMER_MOBILE).replace(/\D/g, '');
+            const customerMobile = rawMobile.length >= 10 ? rawMobile.slice(-10) : DEFAULT_CUSTOMER_MOBILE;
+            const redirectUrl = String(body.returnUrl || SITE_RETURN_URL).trim();
+
+            const payqResp = await callPayqForm('/create-order', {
+                customer_mobile: customerMobile,
+                user_token: PAYQ_USER_TOKEN,
+                amount: amountNum.toFixed(2),
+                order_id: payqOrderId,
+                redirect_url: redirectUrl,
+                remark1: String(body.description || refOrderId).slice(0, 80),
+                remark2: String((body.customer && body.customer.email) || '').slice(0, 80)
+            });
+
+            const pData = payqResp.data || {};
+            const paymentUrl = pData.result && pData.result.payment_url;
+            if (!pData.status || !paymentUrl) {
+                console.error('[payq-create-order] Error:', payqResp.status, pData);
+                return sendJson(req, res, payqResp.status === 429 ? 429 : 502, {
+                    error: pData.message || 'PayQ failed to create order.'
                 });
             }
 
-            const pData = payqResp.data || {};
-            const qrString = pData.qr_string || pData.qrString || (pData.data && pData.data.qr_string) || '';
-            const expiresAt = pData.expires_at || (pData.data && pData.data.expires_at) || new Date(Date.now() + SESSION_TTL_SEC * 1000).toISOString();
-            const payqOrderId = pData.order_id || (pData.data && pData.data.order_id) || orderId;
             const paymentId = crypto.randomUUID();
             const now = new Date().toISOString();
-
             const session = {
                 paymentId,
-                orderId: payqOrderId,
+                orderId: refOrderId,
+                payqOrderId: pData.result.orderId || payqOrderId,
                 amount: amountNum.toFixed(2),
                 amountPaise: String(Math.round(amountNum * 100)),
-                currency: payqPayload.currency,
+                currency: 'INR',
                 status: 'ACTIVE',
                 gateway: 'PayQ',
-                qrString,
                 utr: null,
+                checkoutUrl: paymentUrl,
                 customer: body.customer || {},
-                description: payqPayload.note,
+                description: body.description || refOrderId,
                 metadata: body.metadata || {},
-                checkoutUrl: `${baseUrl}/checkout/${paymentId}`,
                 createdAt: now,
                 updatedAt: now,
-                expiresAt
+                expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString()
             };
 
             store.payments[paymentId] = session;
-            store.byOrderId[payqOrderId] = paymentId;
-            store.byOrderId[orderId] = paymentId;
-            if (idemKey) store.idempotency[idemKey] = paymentId;
+            store.byOrderId[session.payqOrderId] = paymentId;
+            store.byOrderId[refOrderId] = paymentId;
             saveStore();
 
             return sendJson(req, res, 201, session);
@@ -512,11 +431,14 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
-    // Get payment status: GET /api/v1/payments/:id
+    // Check payment status: GET /api/v1/payments/:id (auto-polls PayQ /check-order-status as fallback!)
     const statusMatch = pathname.match(/^\/api\/v1\/payments\/([^/]+)$/);
     if (req.method === 'GET' && statusMatch) {
-        const p = checkExpiry(store.payments[decodeURIComponent(statusMatch[1])]);
+        let p = checkExpiry(store.payments[decodeURIComponent(statusMatch[1])]);
         if (!p) return sendJson(req, res, 404, { error: 'Payment session not found.' });
+        if (['INITIATED', 'ACTIVE'].includes(p.status)) {
+            p = await verifyStatusWithPayq(p);
+        }
         return sendJson(req, res, 200, p);
     }
 
@@ -533,32 +455,16 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 200, { success: true, status: p.status });
     }
 
-    // Hosted PayQ Checkout Page: GET /checkout/:id
-    const checkoutMatch = pathname.match(/^\/checkout\/([^/]+)$/);
-    if (req.method === 'GET' && checkoutMatch) {
-        const p = checkExpiry(store.payments[decodeURIComponent(checkoutMatch[1])]);
-        if (!p) {
-            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-            return res.end('Payment session not found.');
-        }
-        const frameAncestors = ALLOWED_ORIGINS.includes('*') ? '*' : "'self' " + ALLOWED_ORIGINS.join(' ');
-        res.writeHead(200, {
-            'Content-Type': 'text/html; charset=utf-8',
-            'Content-Security-Policy': `frame-ancestors ${frameAncestors};`
-        });
-        return res.end(renderCheckoutHtml(p, getBaseUrl(req)));
-    }
-
-    // Admin UI: GET /admin
+    // Admin UI
     if (req.method === 'GET' && pathname === '/admin') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         return res.end(renderAdminHtml());
     }
 
-    // Admin List Payments + Webhooks
+    // Admin List
     if (req.method === 'GET' && pathname === '/api/v1/admin/payments') {
         if (!isAdminAuthorized(req)) {
-            return sendJson(req, res, 401, { error: ADMIN_TOKEN ? 'Invalid ADMIN_TOKEN' : 'ADMIN_TOKEN not configured on server' });
+            return sendJson(req, res, 401, { error: ADMIN_TOKEN ? 'Invalid ADMIN_TOKEN' : 'ADMIN_TOKEN not configured' });
         }
         const list = Object.values(store.payments)
             .map(checkExpiry)
@@ -566,19 +472,20 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 200, { payments: list, webhooks: store.webhooks });
     }
 
-    // Admin Manual Override
+    // Admin Override
     const verifyMatch = pathname.match(/^\/api\/v1\/admin\/payments\/([^/]+)\/verify$/);
     if (req.method === 'POST' && verifyMatch) {
         if (!isAdminAuthorized(req)) {
-            return sendJson(req, res, 401, { error: ADMIN_TOKEN ? 'Invalid ADMIN_TOKEN' : 'ADMIN_TOKEN not configured on server' });
+            return sendJson(req, res, 401, { error: ADMIN_TOKEN ? 'Invalid ADMIN_TOKEN' : 'ADMIN_TOKEN not configured' });
         }
         try {
+            const rawBody = await readRawBody(req);
+            const body = parseFormOrJson(rawBody, req.headers['content-type']);
             const p = checkExpiry(store.payments[decodeURIComponent(verifyMatch[1])]);
             if (!p) return sendJson(req, res, 404, { error: 'Payment session not found.' });
-            const body = await readJsonBody(req);
             const nextStatus = String(body.status || '').toUpperCase();
             if (!['RECONCILED', 'FAILED', 'UNDER_INVESTIGATION'].includes(nextStatus)) {
-                return sendJson(req, res, 400, { error: 'Status must be RECONCILED, FAILED, or UNDER_INVESTIGATION.' });
+                return sendJson(req, res, 400, { error: 'Invalid status.' });
             }
             p.status = nextStatus;
             if (nextStatus === 'RECONCILED') p.completedAt = new Date().toISOString();
@@ -594,9 +501,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/') {
         return sendJson(req, res, 200, {
             service: 'CODIV PayQ Payment Server',
-            gateway: 'payq.cc',
-            payqConfigured: Boolean(PAYQ_API_KEY),
-            webhookUrl: getBaseUrl(req) + '/api/v1/payq/webhook'
+            apiBase: PAYQ_API_BASE,
+            payqConfigured: Boolean(PAYQ_USER_TOKEN),
+            webhookSecretConfigured: Boolean(PAYQ_WEBHOOK_SECRET)
         });
     }
 
@@ -604,5 +511,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, BIND_HOST, () => {
-    console.log(`[codiv-payq-server] Running on http://${BIND_HOST}:${PORT} (PayQ configured: ${Boolean(PAYQ_API_KEY)})`);
+    console.log(`[codiv-payq-server] Running on http://${BIND_HOST}:${PORT} (user_token: ${Boolean(PAYQ_USER_TOKEN)}, webhook_secret: ${Boolean(PAYQ_WEBHOOK_SECRET)})`);
 });
