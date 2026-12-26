@@ -324,9 +324,9 @@
         window.closeYoupiCheckoutModal = closeYoupiCheckoutModal;
 
         /* ── EMAILJS & FREE CLIENT EMAIL WEBHOOK CONFIG ── */
-        const EMAILJS_PUBLIC_KEY = '-yN-RlrCnX8qkSePh';
-        const EMAILJS_SERVICE_ID = 'service_lwa93f7';
-        const EMAILJS_ADMIN_TEMPLATE_ID = 'template_gkeepwp';
+        const EMAILJS_PUBLIC_KEY = 'HP8dfOBl89dK0zcV0';
+        const EMAILJS_SERVICE_ID = 'service_pciokik';
+        const EMAILJS_ADMIN_TEMPLATE_ID = 'template_khhov7b';
         const EMAILJS_CLIENT_TEMPLATE_ID = 'YOUR_CLIENT_TEMPLATE_ID'; // Optional if you free up an EmailJS slot
         // Free unlimited client HTML emails via Google Apps Script (see email-templates/google-apps-script.gs)
         const CLIENT_EMAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwnANq_OXpLDpumdcklfKxInJog6hGOGKQeMvWj5Iwm-f_bTFWWN0ut48-LqEHqQ8n1jQ/exec';

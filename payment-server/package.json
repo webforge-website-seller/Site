@@ -1,0 +1,12 @@
+{
+  "name": "codiv-payment-server",
+  "version": "1.0.0",
+  "description": "Self-hosted YouPI-PG compatible UPI payment server for CODIV OS (zero external dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

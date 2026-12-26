@@ -30,3 +30,6 @@ tmp/
 temp/
 *.tmp
 *.log
+
+# Payment server runtime data
+payment-server/data/

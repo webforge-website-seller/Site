@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: codiv-payment-server
+    runtime: node
+    plan: free
+    rootDir: payment-server
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: UPI_ID
+        value: 9798642195@fam
+      - key: MERCHANT_NAME
+        value: CODIV OS
+      - key: ALLOWED_ORIGINS
+        value: https://codiv.codiv.workers.dev
+      - key: ADMIN_TOKEN
+        generateValue: true
