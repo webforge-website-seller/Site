@@ -824,6 +824,804 @@ function initReviewsCanvas() {
             });
         }
 
+        /* ── 3D AI AGENTS & DIGITAL AUTOMATION MODELS (SINGLE SHARED WEBGL CONTEXT) ── */
+        function initAiAutomation3DModels() {
+            if (typeof THREE === 'undefined') return;
+
+            const aiConfigs = [
+                {
+                    id: 'cat3d-ai-agents',
+                    color: 0x7c3aed,
+                    accentColor: 0x38bdf8,
+                    build: (group) => {
+                        // Central Neural Core
+                        const core = new THREE.Mesh(
+                            new THREE.IcosahedronGeometry(0.68, 1),
+                            new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.85, roughness: 0.18, emissive: 0x4c1d95, emissiveIntensity: 0.45 })
+                        );
+                        group.add(core);
+                        group.userData.core = core;
+
+                        const wire = new THREE.Mesh(
+                            new THREE.IcosahedronGeometry(0.82, 1),
+                            new THREE.MeshBasicMaterial({ color: 0x8b5cf6, wireframe: true, transparent: true, opacity: 0.65 })
+                        );
+                        group.add(wire);
+                        group.userData.wire = wire;
+
+                        // Dual Orbiting Synapse Rings with AI Nodes
+                        const orbitGroup = new THREE.Group();
+                        group.add(orbitGroup);
+                        group.userData.orbitGroup = orbitGroup;
+
+                        const ring1 = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.3, 0.022, 16, 64),
+                            new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.78 })
+                        );
+                        ring1.rotation.x = Math.PI / 2.2;
+                        orbitGroup.add(ring1);
+
+                        const ring2 = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.12, 0.018, 16, 64),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
+                        );
+                        ring2.rotation.y = Math.PI / 2.4;
+                        ring2.rotation.x = Math.PI / 4;
+                        orbitGroup.add(ring2);
+
+                        const nodeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+                        for (let i = 0; i < 6; i++) {
+                            const a = (i / 6) * Math.PI * 2;
+                            const node = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), nodeMat);
+                            node.position.set(Math.cos(a) * 1.3, Math.sin(a) * 0.25, Math.sin(a) * 1.3);
+                            orbitGroup.add(node);
+                        }
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.04 : 0.014;
+                        if (group.userData.wire) {
+                            group.userData.wire.rotation.x -= isHovered ? 0.03 : 0.01;
+                            group.userData.wire.rotation.y += 0.008;
+                        }
+                        if (group.userData.orbitGroup) {
+                            group.userData.orbitGroup.rotation.z = Math.sin(time * 0.8) * 0.25;
+                            group.userData.orbitGroup.rotation.y += isHovered ? 0.05 : 0.02;
+                        }
+                        if (group.userData.core) {
+                            const s = 1 + Math.sin(time * 3) * (isHovered ? 0.08 : 0.04);
+                            group.userData.core.scale.setScalar(s);
+                        }
+                    }
+                },
+                {
+                    id: 'cat3d-workflow',
+                    color: 0xf97316,
+                    accentColor: 0x8b5cf6,
+                    build: (group) => {
+                        // n8n-style interconnected workflow node graph
+                        const nodePos = [
+                            new THREE.Vector3(-1.15, 0.35, 0),
+                            new THREE.Vector3(-0.35, -0.45, 0.25),
+                            new THREE.Vector3(0.4, 0.45, -0.15),
+                            new THREE.Vector3(1.15, -0.15, 0.1)
+                        ];
+                        const nodeColors = [0xf97316, 0x7c3aed, 0x38bdf8, 0x10b981];
+                        const nodes = [];
+                        nodePos.forEach((p, idx) => {
+                            const n = new THREE.Mesh(
+                                new THREE.BoxGeometry(0.46, 0.46, 0.36),
+                                new THREE.MeshStandardMaterial({ color: nodeColors[idx], metalness: 0.72, roughness: 0.2, emissive: nodeColors[idx], emissiveIntensity: 0.3 })
+                            );
+                            n.position.copy(p);
+                            group.add(n);
+                            nodes.push(n);
+                        });
+                        group.userData.nodes = nodes;
+
+                        // Connecting pipes
+                        const lineVerts = [];
+                        for (let i = 0; i < nodePos.length - 1; i++) {
+                            lineVerts.push(nodePos[i].x, nodePos[i].y, nodePos[i].z);
+                            lineVerts.push(nodePos[i + 1].x, nodePos[i + 1].y, nodePos[i + 1].z);
+                        }
+                        lineVerts.push(nodePos[0].x, nodePos[0].y, nodePos[0].z, nodePos[2].x, nodePos[2].y, nodePos[2].z);
+                        const geo = new THREE.BufferGeometry();
+                        geo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
+                        group.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xf97316 })));
+
+                        // Pulsing data packet sphere
+                        const packet = new THREE.Mesh(
+                            new THREE.SphereGeometry(0.11, 14, 14),
+                            new THREE.MeshBasicMaterial({ color: 0xffffff })
+                        );
+                        group.add(packet);
+                        group.userData.packet = packet;
+                        group.userData.nodePos = nodePos;
+
+                        // Outer framing ring
+                        const halo = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.55, 0.015, 12, 64),
+                            new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.38 })
+                        );
+                        halo.rotation.x = Math.PI / 2.6;
+                        group.add(halo);
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.032 : 0.01;
+                        group.rotation.x = Math.sin(time * 0.7) * 0.12;
+                        const pts = group.userData.nodePos;
+                        if (group.userData.packet && pts) {
+                            const t = (time * (isHovered ? 1.5 : 0.8)) % (pts.length - 1);
+                            const i = Math.floor(t);
+                            const frac = t - i;
+                            group.userData.packet.position.lerpVectors(pts[i], pts[i + 1], frac);
+                        }
+                        if (group.userData.nodes) {
+                            group.userData.nodes.forEach((n, idx) => {
+                                n.rotation.x += 0.012;
+                                n.rotation.y += 0.015;
+                                n.position.y += Math.sin(time * 2.5 + idx) * 0.0018;
+                            });
+                        }
+                    }
+                },
+                {
+                    id: 'cat3d-chatbot',
+                    color: 0x10b981,
+                    accentColor: 0x38bdf8,
+                    build: (group) => {
+                        // Layered 3D Chat Bubble Core
+                        const body = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.55, 1.05, 0.5),
+                            new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.65, roughness: 0.22, emissive: 0x065f46, emissiveIntensity: 0.35 })
+                        );
+                        group.add(body);
+
+                        const tail = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.28, 0.48, 4),
+                            new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.6, roughness: 0.25 })
+                        );
+                        tail.position.set(-0.48, -0.66, 0);
+                        tail.rotation.z = Math.PI + 0.35;
+                        group.add(tail);
+
+                        // Animated typing dots inside chat bubble
+                        const dots = [];
+                        for (let i = -1; i <= 1; i++) {
+                            const d = new THREE.Mesh(
+                                new THREE.SphereGeometry(0.11, 14, 14),
+                                new THREE.MeshBasicMaterial({ color: 0xffffff })
+                            );
+                            d.position.set(i * 0.36, 0.02, 0.3);
+                            group.add(d);
+                            dots.push(d);
+                        }
+                        group.userData.dots = dots;
+
+                        // Acoustic Signal Rings
+                        const waves = [];
+                        for (let i = 0; i < 2; i++) {
+                            const w = new THREE.Mesh(
+                                new THREE.TorusGeometry(1.18 + i * 0.26, 0.018, 12, 48),
+                                new THREE.MeshBasicMaterial({ color: i === 0 ? 0x34d399 : 0x38bdf8, transparent: true, opacity: 0.65 - i * 0.2 })
+                            );
+                            w.rotation.y = i === 0 ? 0.25 : -0.25;
+                            group.add(w);
+                            waves.push(w);
+                        }
+                        group.userData.waves = waves;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y = Math.sin(time * 0.9) * (isHovered ? 0.55 : 0.32);
+                        group.rotation.x = Math.cos(time * 0.7) * 0.1;
+                        if (group.userData.dots) {
+                            group.userData.dots.forEach((d, idx) => {
+                                d.position.y = 0.02 + Math.sin(time * 5 + idx * 0.85) * 0.1;
+                            });
+                        }
+                        if (group.userData.waves) {
+                            group.userData.waves.forEach((w, idx) => {
+                                w.rotation.z += (idx === 0 ? 0.015 : -0.012) * (isHovered ? 2.2 : 1);
+                                const s = 0.95 + Math.sin(time * 2.5 + idx) * 0.08;
+                                w.scale.setScalar(s);
+                            });
+                        }
+                    }
+                },
+                {
+                    id: 'cat3d-content',
+                    color: 0xec4899,
+                    accentColor: 0x8b5cf6,
+                    build: (group) => {
+                        // Floating Crystal Prism
+                        const prism = new THREE.Mesh(
+                            new THREE.OctahedronGeometry(0.82, 0),
+                            new THREE.MeshStandardMaterial({ color: 0xdb2777, metalness: 0.8, roughness: 0.16, emissive: 0x831843, emissiveIntensity: 0.45 })
+                        );
+                        group.add(prism);
+                        group.userData.prism = prism;
+
+                        const prismWire = new THREE.Mesh(
+                            new THREE.OctahedronGeometry(1.02, 0),
+                            new THREE.MeshBasicMaterial({ color: 0xf472b6, wireframe: true, transparent: true, opacity: 0.55 })
+                        );
+                        group.add(prismWire);
+
+                        // Orbiting Media Frame Planes
+                        const frames = new THREE.Group();
+                        group.add(frames);
+                        group.userData.frames = frames;
+                        for (let i = 0; i < 4; i++) {
+                            const a = (i / 4) * Math.PI * 2;
+                            const card = new THREE.Mesh(
+                                new THREE.BoxGeometry(0.42, 0.56, 0.05),
+                                new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x8b5cf6 : 0x38bdf8, metalness: 0.5, roughness: 0.25, transparent: true, opacity: 0.85 })
+                            );
+                            card.position.set(Math.cos(a) * 1.32, Math.sin(a * 2) * 0.18, Math.sin(a) * 1.32);
+                            card.lookAt(0, 0, 0);
+                            frames.add(card);
+                        }
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.042 : 0.013;
+                        if (group.userData.prism) {
+                            group.userData.prism.rotation.x += 0.012;
+                        }
+                        if (group.userData.frames) {
+                            group.userData.frames.rotation.y -= isHovered ? 0.03 : 0.01;
+                            group.userData.frames.rotation.z = Math.sin(time * 0.9) * 0.15;
+                        }
+                    }
+                },
+                {
+                    id: 'cat3d-leads',
+                    color: 0x06b6d4,
+                    accentColor: 0x10b981,
+                    build: (group) => {
+                        // Holographic Funnel / Radar Cones
+                        const funnel = new THREE.Mesh(
+                            new THREE.ConeGeometry(1.05, 1.35, 18, 1, true),
+                            new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.72 })
+                        );
+                        funnel.rotation.x = Math.PI;
+                        funnel.position.y = 0.05;
+                        group.add(funnel);
+
+                        // Top Radar Target Ring
+                        const ring = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.12, 0.025, 16, 48),
+                            new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+                        );
+                        ring.rotation.x = Math.PI / 2;
+                        ring.position.y = 0.72;
+                        group.add(ring);
+
+                        // Falling / Captured Lead Spheres
+                        const beads = [];
+                        for (let i = 0; i < 4; i++) {
+                            const b = new THREE.Mesh(
+                                new THREE.SphereGeometry(0.11, 12, 12),
+                                new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x10b981 : 0x38bdf8, emissive: 0x06b6d4, emissiveIntensity: 0.45 })
+                            );
+                            group.add(b);
+                            beads.push(b);
+                        }
+                        group.userData.beads = beads;
+
+                        // Output Core Crystal
+                        const out = new THREE.Mesh(
+                            new THREE.OctahedronGeometry(0.28, 0),
+                            new THREE.MeshBasicMaterial({ color: 0x10b981 })
+                        );
+                        out.position.y = -0.88;
+                        group.add(out);
+                        group.userData.out = out;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.045 : 0.015;
+                        group.rotation.x = 0.25;
+                        if (group.userData.beads) {
+                            group.userData.beads.forEach((b, idx) => {
+                                const cycle = (time * (isHovered ? 1.1 : 0.65) + idx * 0.25) % 1;
+                                const radius = (1 - cycle) * 0.95;
+                                const angle = time * 1.8 + idx * (Math.PI / 2);
+                                b.position.set(Math.cos(angle) * radius, 0.75 - cycle * 1.5, Math.sin(angle) * radius);
+                            });
+                        }
+                        if (group.userData.out) {
+                            group.userData.out.rotation.y -= 0.05;
+                        }
+                    }
+                },
+                {
+                    id: 'cat3d-saas',
+                    color: 0x6366f1,
+                    accentColor: 0x38bdf8,
+                    build: (group) => {
+                        // Stacked Isometric SaaS Glass Slabs
+                        const slabs = [];
+                        const slabColors = [0x4f46e5, 0x6366f1, 0x8b5cf6];
+                        for (let i = 0; i < 3; i++) {
+                            const slab = new THREE.Mesh(
+                                new THREE.BoxGeometry(1.55 - i * 0.22, 0.22, 1.55 - i * 0.22),
+                                new THREE.MeshStandardMaterial({ color: slabColors[i], metalness: 0.78, roughness: 0.18, emissive: slabColors[i], emissiveIntensity: 0.25 })
+                            );
+                            slab.position.y = (i - 1) * 0.5;
+                            group.add(slab);
+                            slabs.push(slab);
+                        }
+                        group.userData.slabs = slabs;
+
+                        // Orbiting API Ring
+                        const apiRing = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.42, 0.02, 16, 64),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
+                        );
+                        apiRing.rotation.x = Math.PI / 2.2;
+                        group.add(apiRing);
+                        group.userData.apiRing = apiRing;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.04 : 0.012;
+                        group.rotation.x = 0.35;
+                        if (group.userData.slabs) {
+                            group.userData.slabs.forEach((s, idx) => {
+                                s.position.y = (idx - 1) * 0.48 + Math.sin(time * 2.2 + idx * 0.9) * (isHovered ? 0.1 : 0.05);
+                            });
+                        }
+                        if (group.userData.apiRing) {
+                            group.userData.apiRing.rotation.z += isHovered ? 0.05 : 0.018;
+                        }
+                    }
+                },
+                /* ── SECTION 04: READY-TO-ORDER AI & AUTOMATION STORE (9 INTERACTIVE 3D MODELS) ── */
+                {
+                    id: 'ai3d-support',
+                    color: 0x7c3aed,
+                    accentColor: 0x10b981,
+                    build: (group) => {
+                        const shield = new THREE.Mesh(
+                            new THREE.TorusGeometry(0.92, 0.09, 16, 48, Math.PI * 1.25),
+                            new THREE.MeshStandardMaterial({ color: 0x7c3aed, metalness: 0.78, roughness: 0.18, emissive: 0x4c1d95, emissiveIntensity: 0.35 })
+                        );
+                        shield.rotation.z = -Math.PI * 0.125;
+                        group.add(shield);
+
+                        const earGeo = new THREE.BoxGeometry(0.28, 0.56, 0.42);
+                        const earMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, metalness: 0.85, roughness: 0.2 });
+                        const earL = new THREE.Mesh(earGeo, earMat); earL.position.set(-0.92, -0.1, 0); group.add(earL);
+                        const earR = new THREE.Mesh(earGeo, earMat); earR.position.set(0.92, -0.1, 0); group.add(earR);
+
+                        const core = new THREE.Mesh(
+                            new THREE.SphereGeometry(0.46, 20, 20),
+                            new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true })
+                        );
+                        group.add(core);
+                        group.userData.core = core;
+
+                        const pulse = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.28, 0.018, 12, 48),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+                        );
+                        pulse.rotation.x = Math.PI / 2.2;
+                        group.add(pulse);
+                        group.userData.pulse = pulse;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.042 : 0.014;
+                        if (group.userData.core) group.userData.core.rotation.y -= 0.025;
+                        if (group.userData.pulse) {
+                            const s = 0.92 + Math.sin(time * 3) * (isHovered ? 0.14 : 0.07);
+                            group.userData.pulse.scale.setScalar(s);
+                        }
+                    }
+                },
+                {
+                    id: 'ai3d-lead-qual',
+                    color: 0x06b6d4,
+                    accentColor: 0x7c3aed,
+                    build: (group) => {
+                        const r1 = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.12, 0.045, 16, 48),
+                            new THREE.MeshStandardMaterial({ color: 0x06b6d4, metalness: 0.7, roughness: 0.2 })
+                        );
+                        group.add(r1);
+                        const r2 = new THREE.Mesh(
+                            new THREE.TorusGeometry(0.72, 0.035, 16, 48),
+                            new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.85 })
+                        );
+                        group.add(r2);
+                        group.userData.r2 = r2;
+
+                        const target = new THREE.Mesh(
+                            new THREE.OctahedronGeometry(0.38, 0),
+                            new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.8, roughness: 0.15, emissive: 0x0891b2, emissiveIntensity: 0.5 })
+                        );
+                        group.add(target);
+                        group.userData.target = target;
+
+                        const barMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+                        [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(a => {
+                            const tickMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.045, 0.045), barMat);
+                            tickMesh.position.set(Math.cos(a) * 1.12, Math.sin(a) * 1.12, 0);
+                            tickMesh.rotation.z = a;
+                            group.add(tickMesh);
+                        });
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y = Math.sin(time * 0.9) * (isHovered ? 0.65 : 0.38);
+                        if (group.userData.r2) group.userData.r2.rotation.x += isHovered ? 0.05 : 0.02;
+                        if (group.userData.target) {
+                            group.userData.target.rotation.y += isHovered ? 0.08 : 0.03;
+                            group.userData.target.scale.setScalar(1 + Math.sin(time * 4) * 0.1);
+                        }
+                    }
+                },
+                {
+                    id: 'ai3d-n8n-suite',
+                    color: 0xf97316,
+                    accentColor: 0x6366f1,
+                    build: (group) => {
+                        const gearMat = new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.78, roughness: 0.22, emissive: 0x9a3412, emissiveIntensity: 0.3 });
+                        const hub = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.16, 12, 12), gearMat);
+                        group.add(hub);
+                        group.userData.hub = hub;
+
+                        const mini = new THREE.Mesh(
+                            new THREE.TorusGeometry(0.42, 0.1, 10, 10),
+                            new THREE.MeshStandardMaterial({ color: 0x6366f1, metalness: 0.8, roughness: 0.2 })
+                        );
+                        mini.position.set(0.92, 0.56, 0.1);
+                        group.add(mini);
+                        group.userData.mini = mini;
+
+                        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                        orb.position.set(-0.92, -0.5, 0.2);
+                        group.add(orb);
+                        group.userData.orb = orb;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y = Math.sin(time * 0.8) * 0.32;
+                        const sp = isHovered ? 0.05 : 0.018;
+                        if (group.userData.hub) group.userData.hub.rotation.z += sp;
+                        if (group.userData.mini) group.userData.mini.rotation.z -= sp * 1.45;
+                        if (group.userData.orb) {
+                            group.userData.orb.position.x = Math.cos(time * 2.2) * 1.1;
+                            group.userData.orb.position.y = Math.sin(time * 2.2) * 0.65;
+                        }
+                    }
+                },
+                {
+                    id: 'ai3d-sales-agent',
+                    color: 0x8b5cf6,
+                    accentColor: 0x38bdf8,
+                    build: (group) => {
+                        const cone = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.48, 1.38, 6),
+                            new THREE.MeshStandardMaterial({ color: 0x7c3aed, metalness: 0.8, roughness: 0.16, emissive: 0x4c1d95, emissiveIntensity: 0.45 })
+                        );
+                        cone.position.y = 0.12;
+                        group.add(cone);
+
+                        const wire = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.62, 1.6, 6),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.55 })
+                        );
+                        wire.position.y = 0.12;
+                        group.add(wire);
+
+                        const rings = [];
+                        for (let i = 0; i < 2; i++) {
+                            const rg = new THREE.Mesh(
+                                new THREE.TorusGeometry(0.55 + i * 0.32, 0.022, 12, 48),
+                                new THREE.MeshBasicMaterial({ color: i === 0 ? 0xf59e0b : 0x38bdf8, transparent: true, opacity: 0.72 })
+                            );
+                            rg.rotation.x = Math.PI / 2;
+                            rg.position.y = -0.58 - i * 0.2;
+                            group.add(rg);
+                            rings.push(rg);
+                        }
+                        group.userData.rings = rings;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.048 : 0.015;
+                        group.rotation.z = -0.32;
+                        group.position.y = Math.sin(time * 2.8) * (isHovered ? 0.14 : 0.07);
+                        if (group.userData.rings) {
+                            group.userData.rings.forEach((rg, idx) => {
+                                rg.scale.setScalar(0.92 + Math.sin(time * 4 + idx) * 0.12);
+                            });
+                        }
+                    }
+                },
+                {
+                    id: 'ai3d-content-auto',
+                    color: 0xec4899,
+                    accentColor: 0x8b5cf6,
+                    build: (group) => {
+                        const cards = [];
+                        const colors = [0xec4899, 0x8b5cf6, 0x38bdf8, 0x10b981, 0xf59e0b];
+                        for (let i = 0; i < 5; i++) {
+                            const a = (i / 5) * Math.PI * 2;
+                            const c = new THREE.Mesh(
+                                new THREE.BoxGeometry(0.54, 0.72, 0.06),
+                                new THREE.MeshStandardMaterial({ color: colors[i], metalness: 0.55, roughness: 0.22, emissive: colors[i], emissiveIntensity: 0.25 })
+                            );
+                            c.position.set(Math.cos(a) * 1.05, Math.sin(a * 2) * 0.14, Math.sin(a) * 1.05);
+                            c.lookAt(0, 0, 0);
+                            group.add(c);
+                            cards.push(c);
+                        }
+                        group.userData.cards = cards;
+
+                        const center = new THREE.Mesh(
+                            new THREE.OctahedronGeometry(0.32, 0),
+                            new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })
+                        );
+                        group.add(center);
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.045 : 0.015;
+                        group.rotation.x = 0.22 + Math.sin(time * 0.8) * 0.08;
+                    }
+                },
+                {
+                    id: 'ai3d-booking',
+                    color: 0x10b981,
+                    accentColor: 0x38bdf8,
+                    build: (group) => {
+                        const plate = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.72, 1.32, 0.14),
+                            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.22 })
+                        );
+                        group.add(plate);
+
+                        const header = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.72, 0.28, 0.18),
+                            new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.65, roughness: 0.2 })
+                        );
+                        header.position.y = 0.52;
+                        group.add(header);
+
+                        const slots = [];
+                        for (let r = 0; r < 2; r++) {
+                            for (let c = 0; c < 4; c++) {
+                                const isActive = r === 0 && c === 2;
+                                const s = new THREE.Mesh(
+                                    new THREE.BoxGeometry(0.26, 0.26, 0.1),
+                                    new THREE.MeshStandardMaterial({ color: isActive ? 0x38bdf8 : 0x475569, emissive: isActive ? 0x0284c7 : 0x000000, emissiveIntensity: isActive ? 0.8 : 0 })
+                                );
+                                s.position.set((c - 1.5) * 0.36, 0.08 - r * 0.38, 0.1);
+                                group.add(s);
+                                if (isActive) group.userData.activeSlot = s;
+                                slots.push(s);
+                            }
+                        }
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y = Math.sin(time * 0.9) * (isHovered ? 0.55 : 0.3);
+                        group.rotation.x = 0.12;
+                        if (group.userData.activeSlot) {
+                            group.userData.activeSlot.position.z = 0.14 + Math.abs(Math.sin(time * 4)) * (isHovered ? 0.2 : 0.1);
+                        }
+                    }
+                },
+                {
+                    id: 'ai3d-rag',
+                    color: 0x6366f1,
+                    accentColor: 0x38bdf8,
+                    build: (group) => {
+                        const docs = [];
+                        for (let i = 0; i < 4; i++) {
+                            const d = new THREE.Mesh(
+                                new THREE.BoxGeometry(1.38, 0.12, 1.05),
+                                new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x6366f1 : 0x8b5cf6, metalness: 0.72, roughness: 0.22, transparent: true, opacity: 0.88 })
+                            );
+                            d.position.y = (i - 1.5) * 0.34;
+                            group.add(d);
+                            docs.push(d);
+                        }
+                        group.userData.docs = docs;
+
+                        const beam = new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.06, 0.35, 1.65, 16, 1, true),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.65 })
+                        );
+                        group.add(beam);
+                        group.userData.beam = beam;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.038 : 0.012;
+                        group.rotation.x = 0.35;
+                        if (group.userData.docs) {
+                            group.userData.docs.forEach((d, idx) => {
+                                d.position.y = (idx - 1.5) * (isHovered ? 0.42 : 0.32) + Math.sin(time * 2.5 + idx) * 0.04;
+                            });
+                        }
+                        if (group.userData.beam) group.userData.beam.rotation.y -= 0.04;
+                    }
+                },
+                {
+                    id: 'ai3d-invoice',
+                    color: 0xf59e0b,
+                    accentColor: 0x10b981,
+                    build: (group) => {
+                        const cube = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.05, 1.35, 0.28),
+                            new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.8, roughness: 0.2 })
+                        );
+                        group.add(cube);
+
+                        const lineMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+                        for (let i = 0; i < 4; i++) {
+                            const bar = new THREE.Mesh(new THREE.BoxGeometry(0.68 - (i === 3 ? 0.25 : 0), 0.08, 0.06), lineMat);
+                            bar.position.set(i === 3 ? -0.12 : 0, 0.38 - i * 0.25, 0.16);
+                            group.add(bar);
+                        }
+
+                        const ring = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.08, 0.045, 16, 48),
+                            new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.75, roughness: 0.18, emissive: 0x065f46, emissiveIntensity: 0.35 })
+                        );
+                        ring.rotation.x = Math.PI / 2.2;
+                        group.add(ring);
+                        group.userData.ring = ring;
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.04 : 0.012;
+                        if (group.userData.ring) {
+                            group.userData.ring.rotation.z += isHovered ? 0.05 : 0.02;
+                        }
+                    }
+                },
+                {
+                    id: 'ai3d-multi-agent',
+                    color: 0x7c3aed,
+                    accentColor: 0xf97316,
+                    build: (group) => {
+                        const center = new THREE.Mesh(
+                            new THREE.DodecahedronGeometry(0.55, 0),
+                            new THREE.MeshStandardMaterial({ color: 0x7c3aed, metalness: 0.85, roughness: 0.15, emissive: 0x5b21b6, emissiveIntensity: 0.5 })
+                        );
+                        group.add(center);
+
+                        const sats = [];
+                        const satColors = [0x38bdf8, 0x10b981, 0xf97316, 0xec4899, 0xeab308];
+                        for (let i = 0; i < 5; i++) {
+                            const s = new THREE.Mesh(
+                                new THREE.OctahedronGeometry(0.22, 0),
+                                new THREE.MeshStandardMaterial({ color: satColors[i], metalness: 0.75, roughness: 0.18, emissive: satColors[i], emissiveIntensity: 0.35 })
+                            );
+                            group.add(s);
+                            sats.push(s);
+                        }
+                        group.userData.sats = sats;
+
+                        const halo = new THREE.Mesh(
+                            new THREE.TorusGeometry(1.32, 0.016, 12, 64),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+                        );
+                        halo.rotation.x = Math.PI / 2;
+                        group.add(halo);
+                    },
+                    tick: (group, isHovered, time) => {
+                        group.rotation.y += isHovered ? 0.04 : 0.013;
+                        group.rotation.x = 0.28;
+                        if (group.userData.sats) {
+                            group.userData.sats.forEach((s, idx) => {
+                                const a = time * (isHovered ? 1.8 : 0.85) + (idx / 5) * Math.PI * 2;
+                                s.position.set(Math.cos(a) * 1.25, Math.sin(a * 2) * 0.32, Math.sin(a) * 1.25);
+                                s.rotation.y += 0.05;
+                            });
+                        }
+                    }
+                }
+            ];
+
+            const activeItems = [];
+            aiConfigs.forEach(cfg => {
+                const canvas = document.getElementById(cfg.id);
+                if (!canvas) return;
+                const ctx2d = canvas.getContext('2d');
+                if (!ctx2d) return;
+
+                const parentCard = canvas.closest('.cat-card') || canvas.closest('.ai-agent-card');
+                const state = {
+                    cfg,
+                    canvas,
+                    ctx2d,
+                    isHovered: false,
+                    targetTiltX: 0,
+                    targetTiltY: 0,
+                    currentTiltX: 0,
+                    currentTiltY: 0,
+                    scene: new THREE.Scene(),
+                    camera: new THREE.PerspectiveCamera(45, 1.5, 0.1, 100),
+                    group: new THREE.Group(),
+                    width: 260,
+                    height: 120
+                };
+                state.camera.position.z = 4.3;
+                state.scene.add(state.group);
+                cfg.build(state.group);
+
+                const light1 = new THREE.PointLight(cfg.color, 3.6, 12);
+                light1.position.set(2.5, 3.5, 3.5);
+                state.scene.add(light1);
+
+                const light2 = new THREE.PointLight(cfg.accentColor, 2.2, 12);
+                light2.position.set(-2.5, -2.5, 2.5);
+                state.scene.add(light2);
+
+                state.scene.add(new THREE.AmbientLight(0x1e293b, 1.8));
+
+                if (parentCard) {
+                    parentCard.addEventListener('mouseenter', () => { state.isHovered = true; });
+                    parentCard.addEventListener('mousemove', (e) => {
+                        const rect = parentCard.getBoundingClientRect();
+                        state.targetTiltX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.6;
+                        state.targetTiltY = -((e.clientY - rect.top) / rect.height - 0.5) * 0.6;
+                    });
+                    parentCard.addEventListener('mouseleave', () => {
+                        state.isHovered = false;
+                        state.targetTiltX = 0;
+                        state.targetTiltY = 0;
+                    });
+                }
+
+                activeItems.push(state);
+            });
+
+            if (!activeItems.length) return;
+
+            // One single shared offscreen WebGL renderer for ALL new AI/Automation 3D models
+            const sharedRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            sharedRenderer.setPixelRatio(dpr);
+
+            function resizeAll() {
+                activeItems.forEach(item => {
+                    if (!item.canvas.parentElement) return;
+                    const rect = item.canvas.parentElement.getBoundingClientRect();
+                    const w = Math.max(120, Math.round(rect.width || 260));
+                    const h = Math.max(90, Math.round(rect.height || 120));
+                    item.width = w;
+                    item.height = h;
+                    item.canvas.width = Math.round(w * dpr);
+                    item.canvas.height = Math.round(h * dpr);
+                    item.camera.aspect = w / h;
+                    item.camera.updateProjectionMatrix();
+                });
+            }
+            resizeAll();
+            window.addEventListener('resize', resizeAll);
+
+            const clock = new THREE.Clock();
+            function renderLoop() {
+                requestAnimationFrame(renderLoop);
+                const time = clock.getElapsedTime();
+
+                activeItems.forEach(item => {
+                    // Skip hidden/filtered cards for peak performance
+                    if (!item.canvas.offsetParent) return;
+
+                    item.currentTiltX += (item.targetTiltX - item.currentTiltX) * 0.1;
+                    item.currentTiltY += (item.targetTiltY - item.currentTiltY) * 0.1;
+                    item.group.rotation.x += item.currentTiltY * 0.05;
+                    item.group.rotation.y += item.currentTiltX * 0.05;
+
+                    item.cfg.tick(item.group, item.isHovered, time);
+
+                    sharedRenderer.setSize(item.width, item.height, false);
+                    sharedRenderer.render(item.scene, item.camera);
+
+                    item.ctx2d.clearRect(0, 0, item.canvas.width, item.canvas.height);
+                    item.ctx2d.drawImage(sharedRenderer.domElement, 0, 0, item.canvas.width, item.canvas.height);
+                });
+            }
+            renderLoop();
+        }
+
         /* ── 3D PACKAGES ULTRA-DETAILED MODELS ENGINE ── */
         function initPackage3DModels() {
             if (typeof THREE === 'undefined') return;

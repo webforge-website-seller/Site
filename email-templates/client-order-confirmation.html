@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Order Confirmation — CODIV OS</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f1ea;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e5e7eb;box-shadow:0 12px 32px rgba(0,0,0,0.06);">
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#7c3aed,#18181b);padding:32px;color:#ffffff;">
+              <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#ddd6fe;font-weight:700;margin-bottom:6px;">
+                CODIV OS // ORDER CONFIRMED
+              </div>
+              <h1 style="margin:0;font-size:24px;font-weight:800;line-height:1.25;">
+                Thank you, {{client_name}}!
+              </h1>
+              <p style="margin:8px 0 0;font-size:14px;color:#e5e7eb;line-height:1.5;">
+                We have received your order and queued it for token verification &amp; architectural review.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:28px 32px;">
+              <!-- Order ID Card -->
+              <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:18px 20px;margin-bottom:22px;text-align:center;">
+                <div style="font-size:11px;color:#6d28d9;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">
+                  Your Order ID
+                </div>
+                <div style="font-size:18px;font-family:monospace;font-weight:800;color:#18181b;word-break:break-all;">
+                  {{order_id}}
+                </div>
+                <div style="margin-top:8px;font-size:12px;color:#6b7280;">
+                  Save this ID to track live project status anytime.
+                </div>
+              </div>
+
+              <!-- Order Summary -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;width:40%;">Service / Category</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:700;color:#18181b;">{{category}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;">Package Tier</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:600;color:#18181b;">{{package_tier}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;">Selected Add-ons</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#18181b;">{{addons}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;">Estimated Total</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:800;color:#4c1d95;">{{estimated_budget}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;">Token Deposit</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:700;color:#047857;">{{token_amount}} (Verifying)</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;">Order Date</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#18181b;">{{submitted_at}}</td>
+                </tr>
+              </table>
+
+              <!-- Next Steps -->
+              <div style="margin-top:22px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:16px 20px;">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#18181b;margin-bottom:8px;">
+                  What Happens Next?
+                </div>
+                <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#4b5563;">
+                  <li>We verify your token deposit ({{token_amount}}) and lock your build slot.</li>
+                  <li>Our engineer reviews your scope and locks the final quote.</li>
+                  <li>Track live milestones &amp; staging preview directly in our tracker.</li>
+                </ol>
+              </div>
+
+              <!-- CTA -->
+              <div style="text-align:center;margin-top:26px;">
+                <a href="{{tracker_url}}" style="display:inline-block;padding:13px 30px;border-radius:999px;background:#7c3aed;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">
+                  Track Your Order &rarr;
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f9fafb;padding:18px 32px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;text-align:center;line-height:1.6;">
+              Questions? Reply to this email or contact us at
+              <a href="mailto:nivaaroma@gmail.com" style="color:#7c3aed;text-decoration:none;font-weight:600;">nivaaroma@gmail.com</a><br>
+              &copy; 2026 <strong>CODIV OS</strong> &bull; AI Agents, Automation &amp; Web Engineering
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

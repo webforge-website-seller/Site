@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CODIV OS — Premium Web Architecture & IoT Solutions</title>
+    <title>CODIV OS — AI Agents, Automation, Web &amp; IoT Solutions</title>
     <meta name="description"
-        content="Ultra-luxurious web development and IoT solutions. Custom-built digital experiences from ₹5,000. Fast delivery, scalable, production-ready.">
+        content="Custom AI agents, n8n workflow automation, WhatsApp chatbots, bespoke web development, and IoT solutions. Fast delivery, scalable, production-ready.">
 
     <!-- Separated CSS Design System -->
     <link rel="stylesheet" href="css/frsion.css">
@@ -45,7 +45,8 @@
                 <span>CODIV</span>
             </div>
             <ul class="nav-links" id="navLinks">
-                <li><a class="nav-link" onclick="switchView('homePageView'); document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Categories</a></li>
+                <li><a class="nav-link" onclick="switchView('homePageView'); document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Solutions</a></li>
+                <li><a class="nav-link" onclick="switchView('homePageView'); document.getElementById('ai-automation').scrollIntoView({behavior:'smooth'})">AI Agents</a></li>
                 <li><a class="nav-link" onclick="switchView('orderPageView')">Order</a></li>
                 <li><a class="nav-link" onclick="switchView('homePageView'); document.getElementById('tracker').scrollIntoView({behavior:'smooth'})">Track</a></li>
                 <li><a class="nav-link" href="portfolio.html">Portfolio</a></li>
@@ -107,11 +108,11 @@
                         <div class="frsion-hero-card-content">
                             <span class="frsion-card-tag">01 // PLATFORM</span>
                             <h1 class="frsion-hero-title">Fetura Premium<br>Cloud/AI Platform</h1>
-                            <p class="frsion-hero-desc">Bespoke digital experiences, high-performance web systems, and hardware IoT telemetry engineered with extreme precision.</p>
+                            <p class="frsion-hero-desc">Autonomous AI agents, n8n workflow automation, WhatsApp chatbots, bespoke web systems, and IoT telemetry — engineered and ready to order.</p>
                         </div>
                         <div class="frsion-hero-card-actions">
                             <button class="btn btn-glass" onclick="openOrderPage('Starter')">Configure Project</button>
-                            <a href="#categories" class="btn btn-ghost btn-sm">Explore Works →</a>
+                            <a href="#ai-automation" class="btn btn-ghost btn-sm">Explore AI Agents →</a>
                         </div>
                     </div>
 
@@ -178,6 +179,10 @@
                             <div class="tech-spec-item">
                                 <strong>Database &amp; Cloud Architecture</strong>
                                 <span>Firebase Realtime, PostgreSQL, Cloud Deployments</span>
+                            </div>
+                            <div class="tech-spec-item">
+                                <strong>AI Agents &amp; Workflow Automation</strong>
+                                <span>n8n, OpenAI / Gemini APIs, WhatsApp Bots, Make, RAG</span>
                             </div>
                         </div>
                     </div>
@@ -300,14 +305,394 @@
                             <button class="btn btn-dark-pill btn-sm" onclick="selectCategoryForOrder('Custom')">Select</button>
                         </div>
                     </div>
+
+                    <!-- AI Agents & Copilots -->
+                    <div class="cat-card">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="cat-card-badge">AUTONOMOUS AI</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="cat3d-ai-agents"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">AI Agents &amp; Copilots</h3>
+                            <p class="cat-card-desc">Custom AI agents that answer queries, qualify leads, search your documents, and execute multi-step tasks autonomously.</p>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹8,000</span>
+                            <button class="btn btn-violet btn-sm" onclick="selectCategoryForOrder('AI Agents & Copilots')">Select</button>
+                        </div>
+                    </div>
+
+                    <!-- Workflow Automation (n8n / Zapier / Make) -->
+                    <div class="cat-card">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="cat-card-badge">AUTOMATION PIPELINES</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="cat3d-workflow"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">Workflow Automation</h3>
+                            <p class="cat-card-desc">End-to-end automated workflows connecting Gmail, Sheets, CRMs, Notion, Slack, and payment gateways 24/7.</p>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹5,000</span>
+                            <button class="btn btn-violet btn-sm" onclick="selectCategoryForOrder('Workflow Automation (n8n / Make)')">Select</button>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp & Chatbot Automation -->
+                    <div class="cat-card">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="cat-card-badge">CONVERSATIONAL AI</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="cat3d-chatbot"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">WhatsApp &amp; Chatbots</h3>
+                            <p class="cat-card-desc">24/7 AI support bots, instant order updates, appointment booking, and DM auto-responders across chat channels.</p>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹6,000</span>
+                            <button class="btn btn-violet btn-sm" onclick="selectCategoryForOrder('WhatsApp & Chatbot Automation')">Select</button>
+                        </div>
+                    </div>
+
+                    <!-- AI Content & Social Automation -->
+                    <div class="cat-card">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="cat-card-badge">GROWTH &amp; CONTENT</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="cat3d-content"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">AI Content &amp; Social</h3>
+                            <p class="cat-card-desc">Automated content engines for blog drafts, social captions, scheduling pipelines, and weekly analytics digests.</p>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹5,500</span>
+                            <button class="btn btn-violet btn-sm" onclick="selectCategoryForOrder('AI Content & Social Automation')">Select</button>
+                        </div>
+                    </div>
+
+                    <!-- CRM, Lead Gen & Scraping Bots -->
+                    <div class="cat-card">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="cat-card-badge">SALES &amp; DATA OPS</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="cat3d-leads"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">Lead Gen &amp; CRM Bots</h3>
+                            <p class="cat-card-desc">Automated lead enrichment, web scrapers, cold-email follow-up sequences, and real-time CRM sync dashboards.</p>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹7,000</span>
+                            <button class="btn btn-violet btn-sm" onclick="selectCategoryForOrder('Lead Gen, CRM & Scraping Bots')">Select</button>
+                        </div>
+                    </div>
+
+                    <!-- Digital Products & SaaS -->
+                    <div class="cat-card">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="cat-card-badge">AI SAAS &amp; APIS</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="cat3d-saas"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">Digital Products &amp; SaaS</h3>
+                            <p class="cat-card-desc">Production AI wrappers, micro-SaaS MVPs, subscription portals, custom API integrations, and internal tools.</p>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹12,000</span>
+                            <button class="btn btn-violet btn-sm" onclick="selectCategoryForOrder('Digital Products & SaaS')">Select</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- ── SECTION 04: DELIVERY PIPELINE ── -->
-        <section class="section section-alt" id="pipeline">
+        <!-- ── SECTION 04: AI AGENTS & AUTOMATION STORE ── -->
+        <section class="section section-alt" id="ai-automation">
             <div class="container">
-                <div class="section-num">04 / Delivery Pipeline</div>
+                <div class="section-num">04 / AI Agents &amp; Automation Store</div>
+                <h2 class="section-title">Ready-to-Order AI &amp; Automation Systems</h2>
+                <p class="section-subtitle">Pick a proven AI agent or automation blueprint below to pre-fill your order instantly — we customize, connect your tools, and deploy it live for your business.</p>
+
+                <div class="ai-filter-bar" role="tablist" aria-label="Filter AI automations">
+                    <button type="button" class="ai-filter-btn active" onclick="filterAiCatalog('all', this)">All Systems (9)</button>
+                    <button type="button" class="ai-filter-btn" onclick="filterAiCatalog('agents', this)">AI Agents</button>
+                    <button type="button" class="ai-filter-btn" onclick="filterAiCatalog('workflows', this)">Workflows &amp; n8n</button>
+                    <button type="button" class="ai-filter-btn" onclick="filterAiCatalog('chatbots', this)">Chatbots</button>
+                    <button type="button" class="ai-filter-btn" onclick="filterAiCatalog('sales', this)">Lead Gen &amp; CRM</button>
+                    <button type="button" class="ai-filter-btn" onclick="filterAiCatalog('content', this)">Content &amp; Ops</button>
+                </div>
+
+                <div class="ai-catalog-grid">
+                    <!-- 1. AI Customer Support Agent -->
+                    <div class="ai-agent-card" data-ai-cat="agents chatbots">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg></span>
+                                    <span class="cat-card-badge">BESTSELLER</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">3–5 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-support"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">AI Customer Support Agent</h3>
+                            <p class="cat-card-desc">24/7 smart assistant trained on your FAQs, pricing, and policies. Handles web chat, WhatsApp, or Telegram with instant human handoff.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">WhatsApp</span>
+                                <span class="ai-feature-tag">Web Widget</span>
+                                <span class="ai-feature-tag">FAQ Memory</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹7,999</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('AI Customer Support Agent (WhatsApp / Web)', 'WhatsApp & Chatbot Automation', 'Mid', '₹7,999', '- 24/7 AI chat assistant trained on business FAQs & pricing\n- WhatsApp / Telegram / Website embed integration\n- Fallback escalation to human support')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 2. AI Lead Qualification & Follow-Up -->
+                    <div class="ai-agent-card" data-ai-cat="agents sales workflows">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+                                    <span class="cat-card-badge">SALES AI</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">4–6 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-lead-qual"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">AI Lead Qualifier &amp; Follow-Up</h3>
+                            <p class="cat-card-desc">Captures incoming leads from forms, ads, or DMs, scores intent automatically, sends personalized WhatsApp/email replies, and updates your CRM.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">Lead Scoring</span>
+                                <span class="ai-feature-tag">Auto-Reply</span>
+                                <span class="ai-feature-tag">CRM Sync</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹9,999</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('AI Lead Qualification & Follow-Up System', 'Lead Gen, CRM & Scraping Bots', 'Mid', '₹9,999', '- Capture leads from website forms, ads & DMs\n- AI intent scoring & instant personalized replies\n- Google Sheets / Notion / CRM sync')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 3. n8n Business Workflow Suite -->
+                    <div class="ai-agent-card" data-ai-cat="workflows content">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.2 8.2 10.8 15.8M16.8 8.2l-3.6 7.6"/></svg></span>
+                                    <span class="cat-card-badge">N8N / MAKE</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">2–4 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-n8n-suite"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">n8n Business Workflow Suite</h3>
+                            <p class="cat-card-desc">Eliminate manual busywork with up to 3 custom automated workflows linking Gmail, Google Sheets, Notion, Slack, Telegram, and webhooks.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">n8n Flows</span>
+                                <span class="ai-feature-tag">Webhooks</span>
+                                <span class="ai-feature-tag">Error Alerts</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹5,999</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('n8n Business Workflow Automation Suite', 'Workflow Automation (n8n / Make)', 'Starter', '₹5,999', '- Up to 3 custom n8n / Make automation pipelines\n- Gmail, Sheets, Notion, Slack or Telegram connectors\n- Webhook triggers & error notification alerts')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Autonomous AI Sales & Outreach Agent -->
+                    <div class="ai-agent-card" data-ai-cat="agents sales">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span>
+                                    <span class="cat-card-badge">AUTONOMOUS</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">5–8 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-sales-agent"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">AI Sales &amp; Outreach Agent</h3>
+                            <p class="cat-card-desc">Researches target prospects, drafts hyper-personalized cold emails or DMs, manages multi-step follow-ups, and logs replies directly in your pipeline.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">Research Bot</span>
+                                <span class="ai-feature-tag">Email Sequences</span>
+                                <span class="ai-feature-tag">Pipeline Sync</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹12,999</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('Autonomous AI Sales & Outreach Agent', 'AI Agents & Copilots', 'Mid', '₹12,999', '- Prospect enrichment & automated research summaries\n- Personalized cold email / DM drafting & sequences\n- Automated reply tracking & CRM updates')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 5. AI Content & Social Media Autopilot -->
+                    <div class="ai-agent-card" data-ai-cat="content workflows">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3-1.9 5.8L4.3 10.7l5.8 1.9L12 18.4l1.9-5.8 5.8-1.9-5.8-1.9Z"/><path d="M19 3v4M21 5h-4"/></svg></span>
+                                    <span class="cat-card-badge">CONTENT OPS</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">3–5 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-content-auto"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">AI Content &amp; Social Autopilot</h3>
+                            <p class="cat-card-desc">Turns one idea or RSS feed into tailored posts for Instagram, X, LinkedIn, and blog drafts — with human approval queue and scheduled auto-posting.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">Multi-Platform</span>
+                                <span class="ai-feature-tag">Auto-Schedule</span>
+                                <span class="ai-feature-tag">Approval Flow</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹6,499</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('AI Content & Social Media Autopilot', 'AI Content & Social Automation', 'Starter', '₹6,499', '- Automated post & caption generation from ideas or feeds\n- Approval workflow via Telegram/Notion/Sheets\n- Scheduled publishing for IG, X, LinkedIn & blogs')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 6. AI Appointment Booking & Reminder Bot -->
+                    <div class="ai-agent-card" data-ai-cat="chatbots workflows">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span>
+                                    <span class="cat-card-badge">BOOKING BOT</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">3–5 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-booking"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">AI Booking &amp; Reminder Bot</h3>
+                            <p class="cat-card-desc">Ideal for clinics, salons, consultants, and agencies. Books slots into Google Calendar automatically and sends WhatsApp/email reminders to cut no-shows.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">Calendar Sync</span>
+                                <span class="ai-feature-tag">Reminders</span>
+                                <span class="ai-feature-tag">Rescheduling</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹6,999</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('AI Appointment Booking & Reminder Bot', 'WhatsApp & Chatbot Automation', 'Starter', '₹6,999', '- Real-time slot booking synced with Google Calendar\n- Automated WhatsApp/email confirmation & reminders\n- Easy reschedule & cancel flow')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 7. RAG Document & Knowledge Agent -->
+                    <div class="ai-agent-card" data-ai-cat="agents">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></span>
+                                    <span class="cat-card-badge">ENTERPRISE AI</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">6–10 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-rag"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">RAG Knowledge &amp; Doc Agent</h3>
+                            <p class="cat-card-desc">Chat securely with your PDFs, SOPs, product manuals, and spreadsheets. Delivers cited answers for internal teams or paying customers.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">Vector DB</span>
+                                <span class="ai-feature-tag">Citations</span>
+                                <span class="ai-feature-tag">PDF / Notion</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹14,999</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('RAG Document & Internal Knowledge Agent', 'AI Agents & Copilots', 'Mid', '₹14,999', '- Ingest PDFs, SOPs, docs & spreadsheets into vector DB\n- Private AI Q&A interface with source citations\n- Role-based access & easy document re-indexing')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 8. E-Commerce Order & Invoice Automation -->
+                    <div class="ai-agent-card" data-ai-cat="workflows content sales">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2v20l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V2l-3 2-2.5-2-2.5 2-2.5-2L7 4Z"/><path d="M8 9h8M8 13h6M8 17h4"/></svg></span>
+                                    <span class="cat-card-badge">E-COM OPS</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">3–5 Days</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-invoice"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">Order &amp; Invoice Automation</h3>
+                            <p class="cat-card-desc">Auto-generates GST/PDF invoices, dispatches WhatsApp order confirmations, updates inventory sheets, and alerts your team on every sale.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">PDF Invoices</span>
+                                <span class="ai-feature-tag">Order Alerts</span>
+                                <span class="ai-feature-tag">Stock Sync</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">From ₹7,499</span>
+                            <button type="button" class="btn btn-violet btn-sm" onclick="orderAutomationPreset('E-Commerce Order & Invoice Automation', 'Workflow Automation (n8n / Make)', 'Mid', '₹7,499', '- Auto-generate & email PDF invoices on order confirmation\n- Instant WhatsApp/Telegram status notifications\n- Inventory & revenue ledger sync in Google Sheets')">Order Now →</button>
+                        </div>
+                    </div>
+
+                    <!-- 9. Custom Multi-Agent System -->
+                    <div class="ai-agent-card" data-ai-cat="agents workflows sales content">
+                        <div>
+                            <div class="cat-card-header">
+                                <span class="ai-header-left">
+                                    <span class="ai-pro-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span>
+                                    <span class="cat-card-badge">BESPOKE SYSTEM</span>
+                                </span>
+                                <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">Custom Timeline</span>
+                            </div>
+                            <div class="cat-3d-canvas-wrap">
+                                <canvas id="ai3d-multi-agent"></canvas>
+                            </div>
+                            <h3 class="cat-card-title">Custom Multi-Agent System</h3>
+                            <p class="cat-card-desc">A dedicated fleet of specialized AI agents orchestrated with custom APIs, databases, web scrapers, dashboards, and SLA monitoring.</p>
+                            <div class="ai-feature-tags">
+                                <span class="ai-feature-tag">Multi-Agent</span>
+                                <span class="ai-feature-tag">Custom APIs</span>
+                                <span class="ai-feature-tag">Dashboard</span>
+                            </div>
+                        </div>
+                        <div class="cat-card-footer">
+                            <span class="cat-card-price">Custom Quote</span>
+                            <button type="button" class="btn btn-dark-pill btn-sm" onclick="orderAutomationPreset('Custom Multi-Agent System & API Pipeline', 'Custom Multi-Agent System', 'Premium', 'Custom Quote (₹20,000+)', '- Architecture & orchestration of multiple specialized AI agents\n- Custom APIs, database integrations & live monitoring dashboard\n- Production deployment & documentation')">Request Quote →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ai-cta-strip">
+                    <div>
+                        <div class="section-num" style="margin-bottom:4px;">Need Something Specific?</div>
+                        <h3 style="font-size:1.25rem; font-weight:700; margin-bottom:4px;">Tell us the task you want automated</h3>
+                        <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">We design, build, test, and deploy custom AI agents and workflows tailored to your exact tools and budget.</p>
+                    </div>
+                    <button type="button" class="btn btn-violet" onclick="selectCategoryForOrder('AI Agents & Copilots')">Configure Custom Automation →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── SECTION 05: DELIVERY PIPELINE ── -->
+        <section class="section" id="pipeline">
+            <div class="container">
+                <div class="section-num">05 / Delivery Pipeline</div>
                 <h2 class="section-title">How We Ship</h2>
                 <p class="section-subtitle">A transparent, locked, 3-phase engineering pipeline from initial scoping to live production deployment.</p>
 
@@ -333,10 +718,10 @@
             </div>
         </section>
 
-        <!-- ── SECTION 05: PRICING PACKAGES ── -->
-        <section class="section" id="packages">
+        <!-- ── SECTION 06: PRICING PACKAGES ── -->
+        <section class="section section-alt" id="packages">
             <div class="container">
-                <div class="section-num">05 / Pricing</div>
+                <div class="section-num">06 / Pricing</div>
                 <h2 class="section-title">Transparent Engineering Tiers</h2>
                 <p class="section-subtitle">Fixed scopes with no hidden fees or agency overhead. Choose the tier that matches your project scope.</p>
 
@@ -407,10 +792,10 @@
             </div>
         </section>
 
-        <!-- ── SECTION 06: TESTIMONIALS ── -->
-        <section class="section section-alt">
+        <!-- ── SECTION 07: TESTIMONIALS ── -->
+        <section class="section">
             <div class="container">
-                <div class="section-num">06 / Testimonials</div>
+                <div class="section-num">07 / Testimonials</div>
                 <h2 class="section-title">Client Verifications</h2>
                 <p class="section-subtitle">Real experiences from founders and engineering leads who shipped with CODIV.</p>
 
@@ -442,7 +827,7 @@
             </div>
         </section>
 
-        <!-- ── SECTION 07: REVIEWS IN FROSTED GLASS CANVAS ── -->
+        <!-- ── SECTION 08: REVIEWS IN FROSTED GLASS CANVAS ── -->
         <section class="section" id="reviews">
             <div class="container">
                 <!-- Reviews Grand Frosted Glass Canvas Plate -->
@@ -452,7 +837,7 @@
 
                     <!-- Reviews Canvas Content Layer -->
                     <div class="reviews-canvas-content">
-                        <div class="section-num">07 / Reviews</div>
+                        <div class="section-num">08 / Reviews</div>
                         <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; flex-wrap:wrap; gap:16px;">
                             <div>
                                 <h2 class="section-title" style="margin-bottom:8px;">Live Client Reviews</h2>
@@ -495,10 +880,10 @@
             </div>
         </section>
 
-        <!-- ── SECTION 08: LIVE ORDER TRACKER & UPI PAYMENT ── -->
+        <!-- ── SECTION 09: LIVE ORDER TRACKER & UPI PAYMENT ── -->
         <section class="section section-alt" id="tracker">
             <div class="container">
-                <div class="section-num">08 / Live Tracker</div>
+                <div class="section-num">09 / Live Tracker</div>
                 <h2 class="section-title">Track Your Project &amp; Pay</h2>
                 <p class="section-subtitle">Real-time status pipeline with direct preview inspection and instant UPI settlement.</p>
 
@@ -893,13 +1278,14 @@
         </header>
 
         <!-- ── ORDER CONFIGURATION FORM & ACTIVE FILES EXPLORER ── -->
-        <div class="container" style="padding-bottom:80px; max-width:1000px; margin:20px auto 0;">
+        <div class="container" style="padding-bottom:20px; max-width:1000px; margin:20px auto 0;">
             <div class="order-header-noir" style="margin-bottom:24px;">
                 <h1 class="section-title" style="font-size:1.8rem;">Configure New Project</h1>
                 <p class="section-subtitle" style="margin-bottom:0;">Select your requirements and lock your development sprint queue.</p>
             </div>
+        </div>
 
-        <div class="container" style="padding-bottom:80px;">
+        <div class="container" id="orderFormSection" style="padding-bottom:80px;">
             <div class="order-form-noir">
                 <div id="authRequired" class="auth-required-noir">
                     <p style="font-size:1rem; margin-bottom:16px; color:var(--text-secondary);">Please sign in to place an order and track your project status.</p>
@@ -924,12 +1310,23 @@
                         <label class="form-label" for="category">Project Category</label>
                         <select id="category" class="form-input-boxed" required>
                             <option value="">Select category</option>
-                            <option value="IoT / Arduino Coding">IoT / Arduino Coding</option>
-                            <option value="E-Commerce">E-Commerce</option>
-                            <option value="Healthcare">Healthcare</option>
-                            <option value="eSports &amp; Gaming">eSports &amp; Gaming</option>
-                            <option value="Business &amp; Corporate">Business &amp; Corporate</option>
-                            <option value="Custom">Fully Custom</option>
+                            <optgroup label="AI Agents &amp; Digital Automation">
+                                <option value="AI Agents &amp; Copilots">AI Agents &amp; Copilots</option>
+                                <option value="Workflow Automation (n8n / Make)">Workflow Automation (n8n / Make)</option>
+                                <option value="WhatsApp &amp; Chatbot Automation">WhatsApp &amp; Chatbot Automation</option>
+                                <option value="AI Content &amp; Social Automation">AI Content &amp; Social Automation</option>
+                                <option value="Lead Gen, CRM &amp; Scraping Bots">Lead Gen, CRM &amp; Scraping Bots</option>
+                                <option value="Digital Products &amp; SaaS">Digital Products &amp; SaaS</option>
+                                <option value="Custom Multi-Agent System">Custom Multi-Agent System</option>
+                            </optgroup>
+                            <optgroup label="Web, Hardware &amp; Custom">
+                                <option value="IoT / Arduino Coding">IoT / Arduino Coding</option>
+                                <option value="E-Commerce">E-Commerce</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="eSports &amp; Gaming">eSports &amp; Gaming</option>
+                                <option value="Business &amp; Corporate">Business &amp; Corporate</option>
+                                <option value="Custom">Fully Custom</option>
+                            </optgroup>
                         </select>
                     </div>
 
@@ -940,6 +1337,54 @@
                             <option value="Mid">Mid-Tier (₹10,000 - ₹15,000)</option>
                             <option value="Premium">Premium (₹20,000 - ₹100,000)</option>
                         </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Optional AI &amp; Automation Add-ons</label>
+                        <div class="addons-grid">
+                            <label class="addon-chip">
+                                <input type="checkbox" name="orderAddon" value="WhatsApp / Telegram Bot" data-price="2500" onchange="calculatePrice()">
+                                <span class="addon-chip-info">
+                                    <span class="addon-chip-title">WhatsApp / Telegram Bot</span>
+                                    <span class="addon-chip-price">+₹2,500</span>
+                                </span>
+                            </label>
+                            <label class="addon-chip">
+                                <input type="checkbox" name="orderAddon" value="n8n / Webhook Workflow Setup" data-price="2000" onchange="calculatePrice()">
+                                <span class="addon-chip-info">
+                                    <span class="addon-chip-title">n8n / Webhook Workflows</span>
+                                    <span class="addon-chip-price">+₹2,000</span>
+                                </span>
+                            </label>
+                            <label class="addon-chip">
+                                <input type="checkbox" name="orderAddon" value="CRM / Sheets / Notion Sync" data-price="1500" onchange="calculatePrice()">
+                                <span class="addon-chip-info">
+                                    <span class="addon-chip-title">CRM / Sheets / Notion Sync</span>
+                                    <span class="addon-chip-price">+₹1,500</span>
+                                </span>
+                            </label>
+                            <label class="addon-chip">
+                                <input type="checkbox" name="orderAddon" value="RAG Knowledge Base" data-price="3000" onchange="calculatePrice()">
+                                <span class="addon-chip-info">
+                                    <span class="addon-chip-title">RAG Knowledge Base</span>
+                                    <span class="addon-chip-price">+₹3,000</span>
+                                </span>
+                            </label>
+                            <label class="addon-chip">
+                                <input type="checkbox" name="orderAddon" value="Multi-Platform Auto-Posting" data-price="1500" onchange="calculatePrice()">
+                                <span class="addon-chip-info">
+                                    <span class="addon-chip-title">Auto-Posting Pipeline</span>
+                                    <span class="addon-chip-price">+₹1,500</span>
+                                </span>
+                            </label>
+                            <label class="addon-chip">
+                                <input type="checkbox" name="orderAddon" value="30-Day Monitoring & Support" data-price="2000" onchange="calculatePrice()">
+                                <span class="addon-chip-info">
+                                    <span class="addon-chip-title">30-Day Care &amp; Support</span>
+                                    <span class="addon-chip-price">+₹2,000</span>
+                                </span>
+                            </label>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -961,6 +1406,10 @@
                         <div class="price-row-noir">
                             <span>Base Package Estimate</span>
                             <span id="summaryBasePrice">₹5,000</span>
+                        </div>
+                        <div class="price-row-noir" id="addonsRow" style="display:none; color:var(--violet-primary);">
+                            <span>AI &amp; Automation Add-ons</span>
+                            <span id="summaryAddons">+₹0</span>
                         </div>
                         <div class="price-row-noir" id="discountRow" style="display:none; color:var(--success);">
                             <span>Coupon Applied</span>
@@ -1069,8 +1518,8 @@
                 <button class="modal-close" onclick="closeLoginModal()">✕</button>
             </div>
             <div class="tab-buttons-noir">
-                <button class="tab-btn-noir active" onclick="switchTab('login', event)">Sign In</button>
-                <button class="tab-btn-noir" onclick="switchTab('signup', event)">Create Account</button>
+                <button type="button" class="tab-btn-noir active" data-tab="login" onclick="switchTab('login', event)">Sign In</button>
+                <button type="button" class="tab-btn-noir" data-tab="signup" onclick="switchTab('signup', event)">Create Account</button>
             </div>
 
             <!-- Sign In Tab -->
@@ -1090,10 +1539,10 @@
                 <div style="text-align:center; margin-top:14px;">
                     <a href="#" onclick="toggleForgotPanel(); return false;" style="font-size:0.82rem; color:var(--violet-primary); font-weight:600;">Forgot Password?</a>
                 </div>
-                <div id="forgotPanel" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid rgba(0,0,0,0.06);">
+                <div id="forgotPanel" class="forgot-panel-noir">
                     <input type="email" id="forgotEmail" class="form-input" placeholder="Enter account email" style="margin-bottom:8px;">
                     <button type="button" onclick="sendPasswordReset()" class="btn btn-outline btn-block btn-sm">Send Reset Email</button>
-                    <div id="forgotMsg" style="font-size:0.8rem; margin-top:6px;"></div>
+                    <div id="forgotMsg" class="auth-msg-noir" style="margin-top:8px; margin-bottom:0;"></div>
                 </div>
             </div>
 
@@ -1347,6 +1796,7 @@
     <!-- Mobile Drawer Menu -->
     <div class="mobile-menu-drawer" id="mobileMenu" onclick="closeMobileMenu()">
         <a href="#categories" onclick="closeMobileMenu()">Solutions</a>
+        <a href="#ai-automation" onclick="closeMobileMenu()">AI Agents</a>
         <a href="#stack" onclick="closeMobileMenu()">Stack</a>
         <a href="#pipeline" onclick="closeMobileMenu()">Pipeline</a>
         <a href="#packages" onclick="closeMobileMenu()">Packages</a>
@@ -1380,6 +1830,7 @@
     <script src="js/scene3d.js"></script>
 
     <!-- Separated Application Logic Module (Firebase, Orders, Tracker, UPI, Modals) -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="js/qrcode.min.js"></script>
     <script src="js/app.js"></script>
 

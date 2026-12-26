@@ -18,14 +18,67 @@
         function openOrderPage(packageName) {
             switchView('orderPageView');
             if (packageName) {
-                document.getElementById('packageSelect').value = packageName;
+                const pkgEl = document.getElementById('packageSelect');
+                if (pkgEl) pkgEl.value = packageName;
                 calculatePrice();
             }
         }
 
         function selectCategoryForOrder(category) {
             switchView('orderPageView');
-            document.getElementById('category').value = category;
+            const catEl = document.getElementById('category');
+            if (catEl) {
+                catEl.value = category;
+            }
+            // Auto-suggest appropriate tier for AI / Automation categories
+            const pkgEl = document.getElementById('packageSelect');
+            if (pkgEl) {
+                if (category === 'AI Agents & Copilots' || category === 'Digital Products & SaaS') {
+                    pkgEl.value = 'Mid';
+                } else if (category === 'Custom Multi-Agent System') {
+                    pkgEl.value = 'Premium';
+                }
+            }
+            calculatePrice();
+            setTimeout(() => {
+                const target = document.getElementById('orderFormSection') || document.getElementById('orderForm') || document.getElementById('authRequired');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+        }
+
+        function orderAutomationPreset(title, category, pkg, estPrice, summary) {
+            switchView('orderPageView');
+            const catEl = document.getElementById('category');
+            const pkgEl = document.getElementById('packageSelect');
+            const descEl = document.getElementById('description');
+            if (catEl && category) catEl.value = category;
+            if (pkgEl && pkg) pkgEl.value = pkg;
+            if (descEl) {
+                descEl.value = `[AI Automation Order: ${title}]\nEstimated Starting Price: ${estPrice}\n\nIncluded Scope:\n${summary}\n\nMy Business / Use Case Details:\n`;
+            }
+            calculatePrice();
+            setTimeout(() => {
+                const target = document.getElementById('orderFormSection') || document.getElementById('orderForm') || document.getElementById('authRequired');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (currentUser && descEl) {
+                    descEl.focus();
+                    descEl.setSelectionRange(descEl.value.length, descEl.value.length);
+                }
+            }, 120);
+            showToast('Selected: ' + title);
+        }
+
+        function filterAiCatalog(filter, btn) {
+            document.querySelectorAll('.ai-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.ai-agent-card').forEach(card => {
+                const tags = (card.getAttribute('data-ai-cat') || '').split(' ');
+                if (filter === 'all' || tags.includes(filter)) {
+                    card.classList.remove('ai-hidden');
+                } else {
+                    card.classList.add('ai-hidden');
+                }
+            });
         }
 
         /* ── FIREBASE INIT ── */
@@ -46,6 +99,72 @@
         const UPI_ID_DEFAULT = '9798642195@fam';
         const UPI_NAME_DEFAULT = 'Mohit';
         const ADMIN_EMAILS = ['nivaaroma@gmail.com', 'admin@codivra.com'];
+
+        /* ── EMAILJS NOTIFICATION CONFIG ── */
+        const EMAILJS_PUBLIC_KEY = 'YOUR_EMAILJS_PUBLIC_KEY'; // Paste from EmailJS > Account > General
+        const EMAILJS_SERVICE_ID = 'service_lwa93f7';
+        const EMAILJS_ADMIN_TEMPLATE_ID = 'template_gkeepwp';
+        const EMAILJS_CLIENT_TEMPLATE_ID = 'YOUR_CLIENT_TEMPLATE_ID'; // Paste after creating client template in EmailJS
+        const ADMIN_ALERT_EMAIL = 'nivaaroma@gmail.com';
+        const SITE_URL = 'https://codiv.codiv.workers.dev/';
+
+        if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY && !EMAILJS_PUBLIC_KEY.startsWith('YOUR_')) {
+            emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        }
+
+        async function sendOrderNotifications(order) {
+            if (typeof emailjs === 'undefined') return;
+            if (!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith('YOUR_')) {
+                console.warn('[EmailJS] Public key not set yet. Update EMAILJS_PUBLIC_KEY in js/app.js.');
+                return;
+            }
+            const addonsText = (Array.isArray(order.addons) && order.addons.length)
+                ? order.addons.join(', ')
+                : 'None';
+            const submittedFormatted = order.submittedAt
+                ? new Date(order.submittedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+                : new Date().toLocaleString('en-IN');
+
+            const commonParams = {
+                order_id: order.orderId || 'N/A',
+                client_name: order.name || 'Customer',
+                client_email: order.email || '',
+                to_email: ADMIN_ALERT_EMAIL,
+                category: order.category || 'Custom',
+                package_tier: order.package || 'Starter',
+                addons: addonsText,
+                estimated_budget: '₹' + Number(order.budget || 0).toLocaleString('en-IN'),
+                token_amount: '₹' + Number(order.tokenAmount || 99).toLocaleString('en-IN'),
+                discount_amount: '₹' + Number(order.discountAmount || 0).toLocaleString('en-IN'),
+                coupon_code: order.couponApplied || 'None',
+                description: order.description || 'No details provided.',
+                submitted_at: submittedFormatted,
+                tracker_url: SITE_URL + '#tracker',
+                admin_url: SITE_URL + 'admin.html'
+            };
+
+            // 1. Send Admin Alert Email
+            if (EMAILJS_ADMIN_TEMPLATE_ID && !EMAILJS_ADMIN_TEMPLATE_ID.startsWith('YOUR_')) {
+                try {
+                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_ADMIN_TEMPLATE_ID, commonParams);
+                } catch (err) {
+                    console.error('[EmailJS] Admin alert failed:', err);
+                }
+            }
+
+            // 2. Send Client Confirmation Email
+            if (EMAILJS_CLIENT_TEMPLATE_ID && !EMAILJS_CLIENT_TEMPLATE_ID.startsWith('YOUR_') && order.email) {
+                try {
+                    const clientParams = Object.assign({}, commonParams, {
+                        to_email: order.email,
+                        to_name: order.name || 'Valued Client'
+                    });
+                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CLIENT_TEMPLATE_ID, clientParams);
+                } catch (err) {
+                    console.error('[EmailJS] Client confirmation failed:', err);
+                }
+            }
+        }
 
         let currentUser = null;
         let currentOrderRefPath = null;
@@ -185,13 +304,39 @@
             return 5000;
         }
 
+        function getSelectedAddons() {
+            const selected = [];
+            let total = 0;
+            document.querySelectorAll('input[name="orderAddon"]:checked').forEach(cb => {
+                const price = parseInt(cb.getAttribute('data-price') || '0', 10) || 0;
+                selected.push({ name: cb.value, price });
+                total += price;
+            });
+            return { selected, total };
+        }
+
         function calculatePrice() {
-            const pkg = document.getElementById('packageSelect').value;
-            const base = getBasePrice(pkg);
-            finalEstPrice = base - appliedDiscountValue;
+            const pkgEl = document.getElementById('packageSelect');
+            if (!pkgEl) return;
+            const base = getBasePrice(pkgEl.value);
+            const { total: addonsTotal } = getSelectedAddons();
+            const addonsRow = document.getElementById('addonsRow');
+            const summaryAddons = document.getElementById('summaryAddons');
+            if (addonsRow && summaryAddons) {
+                if (addonsTotal > 0) {
+                    addonsRow.style.display = 'flex';
+                    summaryAddons.innerText = '+₹' + addonsTotal.toLocaleString('en-IN');
+                } else {
+                    addonsRow.style.display = 'none';
+                    summaryAddons.innerText = '+₹0';
+                }
+            }
+            finalEstPrice = base + addonsTotal - appliedDiscountValue;
             if (finalEstPrice < 1000) finalEstPrice = 1000;
-            document.getElementById('summaryBasePrice').innerText = '₹' + base.toLocaleString('en-IN');
-            document.getElementById('summaryTotal').innerText = '₹' + finalEstPrice.toLocaleString('en-IN');
+            const baseEl = document.getElementById('summaryBasePrice');
+            const totalEl = document.getElementById('summaryTotal');
+            if (baseEl) baseEl.innerText = '₹' + base.toLocaleString('en-IN');
+            if (totalEl) totalEl.innerText = '₹' + finalEstPrice.toLocaleString('en-IN');
         }
 
         async function applyCoupon() {
@@ -222,14 +367,17 @@
         /* ── SUBMIT ORDER ── */
         document.getElementById('orderForm').addEventListener('submit', async function (e) {
             e.preventDefault();
-            if (!currentUser) { showMsg('formMsg', 'Please sign in first', 'error'); return; }
+            if (!currentUser) { showMsg('formMsg', 'Please sign in first', 'error'); openLoginModal(); return; }
             const btn = this.querySelector('button[type="submit"]');
             btn.disabled = true; btn.innerHTML = 'Processing...';
+            const { selected: selectedAddons, total: addonsTotal } = getSelectedAddons();
             const data = {
                 name: document.getElementById('name').value.trim(),
                 email: document.getElementById('email').value.trim(),
                 category: document.getElementById('category').value,
                 package: document.getElementById('packageSelect').value,
+                addons: selectedAddons.map(a => `${a.name} (+₹${a.price})`),
+                addonsTotal: addonsTotal,
                 description: document.getElementById('description').value.trim(),
                 budget: finalEstPrice,
                 couponApplied: document.getElementById('couponCode').value.trim(),
@@ -241,7 +389,7 @@
                 tokenAmount: null, websiteUrl: null, previewUrl: null,
                 tempId: Date.now().toString(36)
             };
-            btn.disabled = false; btn.innerHTML = 'Submit Order';
+            btn.disabled = false; btn.innerHTML = 'Submit Order & Lock Queue';
             openTokenModal(data);
         });
 
@@ -320,9 +468,15 @@
                 finalData.tokenStatus = 'PendingConfirmation';
                 finalData.tokenPaidAt = new Date().toISOString();
                 await newRef.set(finalData);
+                sendOrderNotifications(finalData); // Non-blocking EmailJS admin alert + client confirmation
                 closeTokenModal();
                 showMsg('formMsg', `Order confirmed! Token pending verification.<div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span>ID: <strong style="font-family:var(--font-mono);color:var(--accent);">${newRef.key}</strong></span><button type="button" class="btn-id-action btn-copy-id" onclick="copyOrderId('${newRef.key}', this)" style="padding:2px 8px;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy ID</span></button><button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:0.75rem;" onclick="trackById('${newRef.key}')">Track</button></div>`, 'success');
                 document.getElementById('orderForm').reset();
+                document.querySelectorAll('input[name="orderAddon"]').forEach(cb => { cb.checked = false; });
+                const discountRow = document.getElementById('discountRow');
+                if (discountRow) discountRow.style.display = 'none';
+                const couponMsg = document.getElementById('couponMsg');
+                if (couponMsg) couponMsg.innerText = '';
                 appliedDiscountValue = 0; calculatePrice();
             } catch (err) { alert('Failed to save order: ' + err.message); }
             finally { btn.disabled = false; btn.innerHTML = "I've Paid — Submit Order"; }
@@ -1105,7 +1259,9 @@
 
         /* ── FORGOT PASSWORD ── */
         function toggleForgotPanel() {
-            const panel = document.getElementById('forgotPanel'); const isOpen = panel.classList.contains('show');
+            const panel = document.getElementById('forgotPanel');
+            if (!panel) return;
+            const isOpen = panel.classList.contains('show');
             panel.classList.toggle('show', !isOpen);
             if (!isOpen) {
                 const loginEmailVal = document.getElementById('loginEmail').value.trim();
@@ -1277,11 +1433,27 @@
 
         /* ── INIT ── */
         document.addEventListener('DOMContentLoaded', () => {
-            // Modal outside click close
-            document.getElementById('loginModal').addEventListener('click', function (e) { if (e.target === this) closeLoginModal(); });
-            document.getElementById('sellerModal').addEventListener('click', function (e) { if (e.target === this) closeSellerPanel(); });
-            document.getElementById('tokenModal').addEventListener('click', function (e) { if (e.target === this) closeTokenModal(); });
-            document.getElementById('reviewModal').addEventListener('click', function (e) { if (e.target === this) closeReviewModal(); });
+            // Modal outside click close (with null guards)
+            const loginModal = document.getElementById('loginModal');
+            if (loginModal) loginModal.addEventListener('click', function (e) { if (e.target === this) closeLoginModal(); });
+            const sellerModal = document.getElementById('sellerModal');
+            if (sellerModal) sellerModal.addEventListener('click', function (e) { if (e.target === this) closeSellerPanel(); });
+            const tokenModal = document.getElementById('tokenModal');
+            if (tokenModal) tokenModal.addEventListener('click', function (e) { if (e.target === this) closeTokenModal(); });
+            const reviewModal = document.getElementById('reviewModal');
+            if (reviewModal) reviewModal.addEventListener('click', function (e) { if (e.target === this) closeReviewModal(); });
+
+            // Close active modals with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (loginModal && loginModal.classList.contains('active')) closeLoginModal();
+                    if (sellerModal && sellerModal.classList.contains('active')) closeSellerPanel();
+                    if (tokenModal && tokenModal.classList.contains('active')) closeTokenModal();
+                    if (reviewModal && reviewModal.classList.contains('active')) closeReviewModal();
+                    const orderFileModal = document.getElementById('orderFileModal');
+                    if (orderFileModal && orderFileModal.classList.contains('active')) closeOrderFileModal();
+                }
+            });
 
             loadReviews();
             loadSiteStats();
@@ -1289,6 +1461,7 @@
             // Scroll-aware nav
             window.addEventListener('scroll', () => {
                 const nav = document.getElementById('mainNav');
+                if (!nav) return;
                 if (window.scrollY > 50) nav.classList.add('nav-scrolled');
                 else nav.classList.remove('nav-scrolled');
             });
@@ -1304,8 +1477,6 @@
 
             document.querySelectorAll('.reveal, .stagger-children').forEach(el => revealObserver.observe(el));
 
-            // Standard OS Pointer enabled by default
-
             // Dynamic Spotlight Mouse Glow for Cards
             document.querySelectorAll('.spotlight-card').forEach(card => {
                 card.addEventListener('mousemove', (e) => {
@@ -1315,19 +1486,83 @@
                 });
             });
 
+            // Interactive 3D perspective tilt on AI & Automation store cards
+            document.querySelectorAll('.ai-agent-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-6px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+
             // Init 3D WebGL Hero Masterpiece, Reviews Canvas, Categories, & Package Models
-            initHero3DScene('hero3dCanvas');
-            initHero3DScene('order3dCanvas');
+            if (typeof initHero3DScene === 'function') {
+                initHero3DScene('hero3dCanvas');
+                initHero3DScene('order3dCanvas');
+            }
             if (typeof initReviewsCanvas === 'function') initReviewsCanvas();
-            initCategory3DModels();
-            initPackage3DModels();
+            if (typeof initCategory3DModels === 'function') initCategory3DModels();
+            if (typeof initAiAutomation3DModels === 'function') initAiAutomation3DModels();
+            if (typeof initPackage3DModels === 'function') initPackage3DModels();
         });
 
 
-        function openLoginModal() { document.getElementById('loginModal').classList.add('active'); }
-        function closeLoginModal() { document.getElementById('loginModal').classList.remove('active');['loginMsg', 'signupMsg'].forEach(id => { const el = document.getElementById(id); if (el) { el.className = 'auth-msg-noir'; el.textContent = ''; } }); }
-        function switchTab(tab, e) { e.preventDefault(); document.querySelectorAll('.tab-content-noir').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn-noir').forEach(el => el.classList.remove('active')); document.getElementById(tab + 'Tab').classList.add('active'); e.target.classList.add('active'); }
+        function openLoginModal(defaultTab) {
+            const modal = document.getElementById('loginModal');
+            if (!modal) return;
+            if (typeof closeMobileMenu === 'function') closeMobileMenu();
+            modal.classList.add('active');
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            if (defaultTab === 'signup') {
+                switchTab('signup');
+            } else {
+                switchTab('login');
+            }
+            setTimeout(() => {
+                const focusTarget = document.getElementById(defaultTab === 'signup' ? 'signupEmail' : 'loginEmail');
+                if (focusTarget) focusTarget.focus();
+            }, 80);
+        }
+        function closeLoginModal() {
+            const modal = document.getElementById('loginModal');
+            if (!modal) return;
+            modal.classList.remove('active');
+            modal.style.display = '';
+            document.body.style.overflow = '';
+            ['loginMsg', 'signupMsg', 'forgotMsg'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.className = 'auth-msg-noir'; el.textContent = ''; }
+            });
+            const forgotPanel = document.getElementById('forgotPanel');
+            if (forgotPanel) forgotPanel.classList.remove('show');
+        }
+        function switchTab(tab, e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            document.querySelectorAll('.tab-content-noir').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn-noir').forEach(el => el.classList.remove('active'));
+            const tabEl = document.getElementById(tab + 'Tab');
+            if (tabEl) tabEl.classList.add('active');
+            if (e && e.currentTarget) {
+                e.currentTarget.classList.add('active');
+            } else {
+                const targetBtn = document.querySelector(`.tab-btn-noir[data-tab="${tab}"]`);
+                if (targetBtn) targetBtn.classList.add('active');
+            }
+        }
         function logoutUser() { auth.signOut(); }
+
+        // Expose key UI actions globally for inline handlers
+        window.openLoginModal = openLoginModal;
+        window.closeLoginModal = closeLoginModal;
+        window.switchTab = switchTab;
+        window.toggleForgotPanel = toggleForgotPanel;
+        window.filterAiCatalog = filterAiCatalog;
+        window.orderAutomationPreset = orderAutomationPreset;
     
 
         /* ── INTERACTIVE QR CODE GENERATOR MODAL & HELPERS ── */
