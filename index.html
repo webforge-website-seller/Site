@@ -1791,14 +1791,15 @@
     </div>
 
     <!-- Mobile Drawer Menu -->
-    <div class="mobile-menu-drawer" id="mobileMenu" onclick="closeMobileMenu()">
-        <a href="#categories" onclick="closeMobileMenu()">Solutions</a>
-        <a href="#ai-automation" onclick="closeMobileMenu()">AI Agents</a>
-        <a href="#stack" onclick="closeMobileMenu()">Stack</a>
-        <a href="#pipeline" onclick="closeMobileMenu()">Pipeline</a>
-        <a href="#packages" onclick="closeMobileMenu()">Packages</a>
-        <a href="#tracker" onclick="closeMobileMenu()">Tracker</a>
-        <a href="#reviews" onclick="closeMobileMenu()">Reviews</a>
+    <div class="mobile-menu-drawer" id="mobileMenu" onclick="if(event.target === this) closeMobileMenu()">
+        <button type="button" class="mobile-menu-close" onclick="closeMobileMenu()" aria-label="Close Menu">✕</button>
+        <a href="#categories" onclick="switchView('homePageView'); closeMobileMenu();">Solutions</a>
+        <a href="#ai-automation" onclick="switchView('homePageView'); closeMobileMenu();">AI Agents</a>
+        <a href="#stack" onclick="switchView('homePageView'); closeMobileMenu();">Stack</a>
+        <a href="#pipeline" onclick="switchView('homePageView'); closeMobileMenu();">Pipeline</a>
+        <a href="#packages" onclick="switchView('homePageView'); closeMobileMenu();">Packages</a>
+        <a href="#tracker" onclick="switchView('homePageView'); closeMobileMenu();">Tracker</a>
+        <a href="#reviews" onclick="switchView('homePageView'); closeMobileMenu();">Reviews</a>
         <a href="portfolio.html">Portfolio</a>
         <button id="mobileLoginBtn" class="btn btn-dark-pill btn-lg" onclick="openLoginModal(); closeMobileMenu();" style="margin-top:20px;">Sign In</button>
         <button id="mobileSellerPanelBtn" onclick="openSellerPanel(); closeMobileMenu();" class="btn btn-outline" style="display:none;">Seller UPI</button>

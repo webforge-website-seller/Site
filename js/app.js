@@ -1638,8 +1638,36 @@
         }
 
         /* ── MOBILE MENU ── */
-        function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); document.getElementById('hamburger').classList.toggle('open'); }
-        function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); }
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const burger = document.getElementById('hamburger');
+            if (!menu) return;
+            const willOpen = !(menu.classList.contains('open') || menu.classList.contains('active'));
+            menu.classList.toggle('open', willOpen);
+            menu.classList.toggle('active', willOpen);
+            if (burger) {
+                burger.classList.toggle('open', willOpen);
+                burger.classList.toggle('active', willOpen);
+                burger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            }
+            document.body.style.overflow = willOpen ? 'hidden' : '';
+        }
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const burger = document.getElementById('hamburger');
+            if (menu) {
+                menu.classList.remove('open');
+                menu.classList.remove('active');
+            }
+            if (burger) {
+                burger.classList.remove('open');
+                burger.classList.remove('active');
+                burger.setAttribute('aria-expanded', 'false');
+            }
+            document.body.style.overflow = '';
+        }
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.closeMobileMenu = closeMobileMenu;
         function syncMobileAuth(user) {
             const mobileLoginBtn = document.getElementById('mobileLoginBtn');
             const mobileUserInfo = document.getElementById('mobileUserInfo');
