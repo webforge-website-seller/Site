@@ -709,8 +709,8 @@
             if (!_pendingOrderData) { alert('Order data missing. Please try again.'); return; }
             if (!_selectedTokenAmount) { alert('Please select a plan (₹99 or ₹199) first.'); return; }
             if (!currentUser) { alert('Please sign in first.'); return; }
-            const btn = document.getElementById('tokenPaidBtn');
-            btn.disabled = true; btn.innerHTML = 'Confirming...';
+            const btn = document.getElementById('tokenGatewayBtn') || document.getElementById('tokenPaidBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span>Saving order...</span>'; }
             try {
                 const newRef = db.ref('users/' + currentUser.uid + '/orders').push();
                 const finalData = Object.assign({}, _pendingOrderData);
@@ -731,7 +731,7 @@
                 if (couponMsg) couponMsg.innerText = '';
                 appliedDiscountValue = 0; calculatePrice();
             } catch (err) { alert('Failed to save order: ' + err.message); }
-            finally { btn.disabled = false; btn.innerHTML = "I've Paid — Submit Order"; }
+            finally { if (btn) { btn.disabled = false; btn.innerHTML = '<span>Pay Deposit via CODIV Gateway &rarr;</span><span class="youpi-pay-badge">UPI</span>'; } }
         }
 
                 /* ── LOAD ORDERS & FILE MANAGER UI ── */

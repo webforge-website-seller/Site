@@ -938,51 +938,27 @@
                             <button id="previewBtn" onclick="openPreview(window.currentPreviewUrl)" class="btn btn-violet btn-sm">Open Preview ↗</button>
                         </div>
 
-                        <!-- UPI Final Payment Section -->
+                        <!-- CODIV Hosted Payment Gateway Section -->
                         <div class="payment-noir" id="paymentSection">
                             <h3 style="font-size:1.3rem; font-weight:700; margin-bottom:6px;">Complete Settlement via UPI</h3>
-                            <p style="font-size:0.88rem; color:var(--text-secondary);">Your website is fully built and tested! Pay securely to unlock your production repository &amp; deployment files.</p>
+                            <p style="font-size:0.88rem; color:var(--text-secondary);">Your project is built and ready! Pay securely through the CODIV Payment Gateway and submit your UTR to unlock your production files.</p>
                             
                             <div class="amount-box-noir">
                                 <span style="font-size:0.8rem; font-family:var(--font-mono); color:var(--text-muted);">TOTAL SETTLEMENT AMOUNT</span>
                                 <div class="amount" id="totalAmount">₹5,000</div>
                             </div>
 
-                            <div id="qrCodeContainer" style="margin:20px 0; text-align:center;">
-                                <div id="trackerQrBox" class="qr-display-box">
-                                    <img id="qrCodeImg" src="" alt="UPI QR Code" style="width:180px; height:180px; display:block;">
-                                </div>
-                                <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:10px;">Scan with Google Pay, PhonePe, Paytm, or any UPI app</p>
-                                <div style="margin-top:8px; display:inline-flex; align-items:center; gap:8px; padding:6px 14px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.18); border-radius:var(--radius-pill);">
-                                    <span id="displayUpiId" style="font-family:var(--font-mono); color:var(--violet-primary); font-size:0.82rem; font-weight:600;">UPI ID: 9798642195@fam</span>
-                                    <button type="button" class="btn btn-xs btn-outline" style="padding:2px 8px; font-size:0.7rem;" onclick="copyUpiText('displayUpiId')">📋 Copy</button>
-                                </div>
+                            <div style="margin:18px 0; padding:14px 18px; background:rgba(124,58,237,0.06); border:1px solid rgba(124,58,237,0.16); border-radius:14px; font-size:0.84rem; color:var(--text-secondary); text-align:left; line-height:1.55;">
+                                <strong style="color:var(--text-primary);">Secure Hosted Checkout:</strong> Includes live UPI QR, Google Pay / PhonePe / Paytm deep links, and instant UTR verification tracking.
                             </div>
 
-                            <p style="font-size:0.85rem; font-weight:600; color:var(--text-secondary); margin-bottom:12px;">Or tap to pay directly on mobile:</p>
-                            <div class="upi-buttons-noir">
-                                <a id="gpayBtn" href="#" onclick="openUpiApp('gpay'); return false;" class="upi-btn-noir"><img src="Googlepay.png" alt="GPay"> Google Pay</a>
-                                <a id="phonepeBtn" href="#" onclick="openUpiApp('phonepe'); return false;" class="upi-btn-noir"><img src="phonepay.png" alt="PhonePe"> PhonePe</a>
-                                <a id="paytmBtn" href="#" onclick="openUpiApp('paytm'); return false;" class="upi-btn-noir"><img src="paytm.png" alt="Paytm"> Paytm</a>
-                                <a id="universalUpiBtn" href="#" onclick="openUpiApp('universal'); return false;" class="upi-btn-noir">⚡ Any UPI App</a>
-                            </div>
-
-                            <div style="margin:20px 0; padding:16px; background:rgba(255,255,255,0.7); border-radius:var(--radius-sm); border:1px solid rgba(0,0,0,0.06); text-align:left;">
-                                <label class="form-label" style="margin-bottom:6px;">Pay with custom UPI ID (Optional)</label>
-                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                    <input type="text" id="customUpiInput" class="form-input" placeholder="Enter UPI ID e.g. user@okhdfcbank" style="flex:1; min-width:180px;">
-                                    <button onclick="applyCustomUpi()" class="btn btn-outline btn-sm">Pay</button>
-                                </div>
-                            </div>
-
-                            <div class="payment-buttons-noir">
-                                <button class="btn btn-success" id="paidBtn" onclick="markAsPaid()">I Have Paid</button>
-                                <button class="btn btn-danger" onclick="cancelPaymentUI()">Cancel</button>
-                            </div>
-                            <button type="button" class="youpi-pay-btn" onclick="openYoupiBalanceCheckout()">
-                                <span>Pay via YouPI-PG Gateway</span>
+                            <button type="button" class="youpi-pay-btn" style="padding:15px 22px; font-size:1rem;" onclick="openYoupiBalanceCheckout()">
+                                <span>Pay Securely via CODIV Gateway &rarr;</span>
                                 <span class="youpi-pay-badge">UPI</span>
                             </button>
+                            <div style="margin-top:12px; text-align:center;">
+                                <button class="btn btn-outline btn-sm" onclick="cancelPaymentUI()">Cancel</button>
+                            </div>
                         </div>
 
                         <!-- Status Banners -->
@@ -1655,34 +1631,17 @@
                 </div>
             </div>
 
-            <div id="tokenQrSection" class="token-qr-section-noir">
-                <div id="tokenQrBox" class="qr-display-box">
-                    <img id="tokenQrImg" src="" alt="Token Deposit QR" style="width:170px; height:170px; display:block;">
-                </div>
-                <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:10px;">
-                    Scan with any UPI App for <strong id="tokenAmountLabel" style="color:var(--violet-primary); font-size:1.05rem;">₹99</strong>
-                </p>
-                <div style="margin-top:8px; display:inline-flex; align-items:center; gap:8px; padding:6px 14px; background:rgba(124,58,237,0.08); border:1px solid rgba(124,58,237,0.18); border-radius:var(--radius-pill);">
-                    <span id="tokenUpiDisplay" class="mono-id" style="font-size:0.82rem; font-weight:600; color:var(--violet-primary);">UPI ID: 9798642195@fam</span>
-                    <button type="button" class="btn btn-xs btn-outline" style="padding:2px 8px; font-size:0.7rem;" onclick="copyUpiText('tokenUpiDisplay')">📋 Copy</button>
-                </div>
+            <div style="padding:14px 16px; border-radius:14px; background:rgba(124,58,237,0.06); border:1px solid rgba(124,58,237,0.16); text-align:center; margin-bottom:16px;">
+                <div style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-muted); margin-bottom:2px;">SELECTED DEPOSIT</div>
+                <strong id="tokenAmountLabel" style="color:var(--violet-primary); font-size:1.45rem; font-weight:800;">₹99</strong>
+                <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">Opens the secure CODIV Payment Gateway with live UPI QR &amp; UTR verification.</div>
             </div>
 
-            <p style="font-size:0.85rem; font-weight:600; text-align:center; margin-bottom:10px;">Or tap to open UPI app directly:</p>
-            <div class="upi-buttons-noir">
-                <a href="#" onclick="openTokenUpiApp('gpay'); return false;" class="upi-btn-noir"><img src="Googlepay.png" alt="GPay"> GPay</a>
-                <a href="#" onclick="openTokenUpiApp('phonepe'); return false;" class="upi-btn-noir"><img src="phonepay.png" alt="PhonePe"> PhonePe</a>
-                <a href="#" onclick="openTokenUpiApp('paytm'); return false;" class="upi-btn-noir"><img src="paytm.png" alt="Paytm"> Paytm</a>
-                <a href="#" onclick="openTokenUpiApp('universal'); return false;" class="upi-btn-noir">⚡ Any UPI App</a>
-            </div>
-
-            <div style="margin-top:20px; text-align:center;">
-                <button id="tokenPaidBtn" class="btn btn-success btn-block btn-lg" onclick="confirmTokenPayment()">I Have Paid Deposit</button>
-                <button type="button" class="youpi-pay-btn" onclick="openYoupiTokenCheckout()">
-                    <span>Pay Token via YouPI-PG Gateway</span>
-                    <span class="youpi-pay-badge">AUTO-QR</span>
-                </button>
-            </div>
+            <button type="button" id="tokenGatewayBtn" class="youpi-pay-btn" style="padding:15px 22px; font-size:0.98rem;" onclick="openYoupiTokenCheckout()">
+                <span>Pay Deposit via CODIV Gateway &rarr;</span>
+                <span class="youpi-pay-badge">UPI</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-block btn-sm" style="margin-top:10px;" onclick="closeTokenModal()">Cancel</button>
         </div>
     </div>
 
