@@ -1,35 +1,100 @@
 {
   "rules": {
     "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
       "$uid": {
-        ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && auth.uid == $uid",
+        ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
         "profile": {
-          ".read": "auth != null && auth.uid == $uid",
-          ".write": "auth != null && auth.uid == $uid",
+          ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+          ".write": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
           ".validate": "!newData.hasChild('dob')"
         },
         "compliance": {
-          ".read": "auth != null && auth.uid == $uid",
-          ".write": "auth != null && auth.uid == $uid && !data.exists()",
-          ".validate": "!newData.hasChild('dob') && newData.hasChildren(['ageVerified18', 'ageVerifiedAt', 'termsVersion', 'termsAccepted', 'termsAcceptedAt', 'ageConfirmed18']) && newData.child('ageVerified18').val() === true && newData.child('termsAccepted').val() === true && newData.child('ageConfirmed18').val() === true"
+          ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+          ".write": "auth != null && ($uid === auth.uid && !data.exists())",
+          ".validate": "!newData.hasChild('dob') && newData.hasChildren(['ageVerified18', 'ageVerifiedAt', 'termsVersion', 'termsAccepted', 'termsAcceptedAt', 'ageConfirmed18']) && newData.child('ageVerified18').val() === true && newData.child('termsAccepted').val() === true && newData.child('ageConfirmed18').val() === true && newData.child('termsVersion').isString() && newData.child('ageVerifiedAt').isString() && newData.child('termsAcceptedAt').isString()"
         },
         "cookiePreferences": {
-          ".read": "auth != null && auth.uid == $uid",
-          ".write": "auth != null && auth.uid == $uid",
-          ".validate": "newData.hasChildren(['essential', 'functional', 'analytics', 'marketing', 'policyVersion', 'consentTimestamp']) && newData.child('essential').val() === true"
+          ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+          ".write": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+          ".validate": "newData.hasChildren(['essential', 'functional', 'analytics', 'marketing', 'policyVersion', 'consentTimestamp']) && newData.child('essential').val() === true && newData.child('functional').isBoolean() && newData.child('analytics').isBoolean() && newData.child('marketing').isBoolean()"
+        },
+        "orders": {
+          "$orderId": {
+            ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+            ".write": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())"
+          }
         }
       }
     },
+
+    "admins": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": "auth != null && auth.uid === 'zTfTlQKwJgTYBGlaPttYn89KIG03'",
+      "$uid": {
+        ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && auth.uid === 'zTfTlQKwJgTYBGlaPttYn89KIG03' && $uid !== 'zTfTlQKwJgTYBGlaPttYn89KIG03'"
+      }
+    },
+
+    "coupons": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+      }
+    },
+
+    "analytics": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$metric": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+      }
+    },
+
     "legalDocuments": {
-      ".read": "auth != null",
-      ".write": false
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+
+    "portfolio": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "documentation": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "faq": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
     },
     "siteStats": {
-      ".read": true
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
     },
+
+    "settings": {
+      "sellerUpi": {
+        ".read": true,
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+      }
+    },
+
     "reviews": {
-      ".read": true
+      ".read": true,
+      "$reviewId": {
+        ".write": "auth != null && ((!data.exists()) || data.child('userId').val() === auth.uid || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+
+    "$other": {
+      ".read": false,
+      ".write": false
     }
   }
 }
