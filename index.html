@@ -979,6 +979,10 @@
                                 <button class="btn btn-success" id="paidBtn" onclick="markAsPaid()">I Have Paid</button>
                                 <button class="btn btn-danger" onclick="cancelPaymentUI()">Cancel</button>
                             </div>
+                            <button type="button" class="youpi-pay-btn" onclick="openYoupiBalanceCheckout()">
+                                <span>Pay via YouPI-PG Gateway</span>
+                                <span class="youpi-pay-badge">UPI</span>
+                            </button>
                         </div>
 
                         <!-- Status Banners -->
@@ -1674,6 +1678,10 @@
 
             <div style="margin-top:20px; text-align:center;">
                 <button id="tokenPaidBtn" class="btn btn-success btn-block btn-lg" onclick="confirmTokenPayment()">I Have Paid Deposit</button>
+                <button type="button" class="youpi-pay-btn" onclick="openYoupiTokenCheckout()">
+                    <span>Pay Token via YouPI-PG Gateway</span>
+                    <span class="youpi-pay-badge">AUTO-QR</span>
+                </button>
             </div>
         </div>
     </div>
@@ -1789,6 +1797,36 @@
             <div class="inspector-footer">
                 <button class="btn btn-outline btn-sm" onclick="closeOrderFileModal()">Close View</button>
                 <button class="btn btn-violet btn-sm" id="inspFullTrackerBtn">Open in Full Tracker →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. YouPI-PG Hosted Checkout Modal -->
+    <div id="youpiCheckoutModal" class="modal-noir">
+        <div class="modal-box youpi-modal-box">
+            <div class="modal-header" style="margin-bottom:12px;">
+                <div>
+                    <h2 style="font-size:1.15rem; font-weight:800; margin:0;">YouPI-PG Secure Checkout</h2>
+                    <p style="font-size:0.78rem; color:var(--text-muted); margin:2px 0 0;">Direct UPI to <span id="youpiReceiverUpi" style="font-family:var(--font-mono); font-weight:600;">9798642195@fam</span></p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeYoupiCheckoutModal(true)">✕</button>
+            </div>
+            <div class="youpi-status-row">
+                <div>
+                    <strong id="youpiModalAmount">₹99</strong>
+                    <span style="color:var(--text-muted); margin-left:6px; font-family:var(--font-mono); font-size:0.75rem;" id="youpiModalOrderId">—</span>
+                </div>
+                <span class="youpi-status-pill" id="youpiStatusPill">INITIATED</span>
+            </div>
+            <div class="youpi-iframe-wrap">
+                <iframe id="youpiCheckoutFrame" title="YouPI-PG Checkout" allow="clipboard-write; payment"></iframe>
+            </div>
+            <div id="youpiStatusMsg" style="font-size:0.8rem; color:var(--text-secondary); margin-top:10px; line-height:1.45;">
+                Complete your UPI payment inside the checkout window. Admin verifies the UTR against bank records before final approval.
+            </div>
+            <div class="youpi-modal-actions">
+                <a id="youpiOpenTabLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open in New Tab ↗</a>
+                <button type="button" class="btn btn-danger btn-sm" onclick="closeYoupiCheckoutModal(true)">Cancel Session</button>
             </div>
         </div>
     </div>

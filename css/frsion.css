@@ -3446,3 +3446,118 @@ select {
   align-items: center;
   gap: 18px;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   YOUPI-PG CHECKOUT MODAL & BUTTONS
+   ═══════════════════════════════════════════════════════════════ */
+.youpi-pay-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(124, 58, 237, 0.35);
+  background: linear-gradient(135deg, #18181b 0%, #4c1d95 100%);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(76, 29, 149, 0.55);
+  transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast);
+  margin-top: 12px;
+}
+
+.youpi-pay-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -10px rgba(124, 58, 237, 0.65);
+}
+
+.youpi-pay-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ddd6fe;
+  letter-spacing: 0.06em;
+}
+
+#youpiCheckoutModal {
+  z-index: 10060;
+}
+
+.youpi-modal-box {
+  max-width: 560px;
+  padding: 20px 22px 22px;
+}
+
+.youpi-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(124, 58, 237, 0.06);
+  border: 1px solid rgba(124, 58, 237, 0.16);
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+}
+
+.youpi-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.14);
+  color: var(--violet-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.youpi-status-pill.ok {
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+}
+
+.youpi-status-pill.warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+}
+
+.youpi-status-pill.err {
+  background: rgba(239, 68, 68, 0.15);
+  color: #b91c1c;
+}
+
+.youpi-iframe-wrap {
+  width: 100%;
+  height: 460px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  background: #f9fafb;
+  position: relative;
+}
+
+.youpi-iframe-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.youpi-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}

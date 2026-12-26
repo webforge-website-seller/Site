@@ -100,11 +100,236 @@
         const UPI_NAME_DEFAULT = 'Mohit';
         const ADMIN_EMAILS = ['nivaaroma@gmail.com', 'admin@codivra.com'];
 
-        /* ── EMAILJS NOTIFICATION CONFIG ── */
-        const EMAILJS_PUBLIC_KEY = 'YOUR_EMAILJS_PUBLIC_KEY'; // Paste from EmailJS > Account > General
+        /* ── YOUPI-PG PAYMENT GATEWAY CONFIG ──
+         * Deploy https://github.com/youpi-pg/YouPI-PG (e.g., Render free tier via render.yaml)
+         * Configure your receiving UPI ID (9798642195@fam) inside YouPI-PG Admin.
+         * Then paste your deployed HTTPS gateway URL below (no trailing slash).
+         * Keep merchant secrets / API keys SERVER-SIDE ONLY — never in frontend JS!
+         */
+        const YOUPI_PG_CONFIG = {
+            enabled: true,
+            gatewayUrl: '',            // e.g. 'https://your-youpi-pg.onrender.com'
+            merchantId: '',            // Optional public X-Merchant-Id / publishable key
+            currency: 'INR',
+            pollIntervalMs: 3500
+        };
+
+        let _youpiSession = { paymentId: null, orderId: null, mode: null, pollTimer: null, amount: 0 };
+
+        function _setYoupiStatus(status, message) {
+            const pill = document.getElementById('youpiStatusPill');
+            const msgEl = document.getElementById('youpiStatusMsg');
+            const upper = String(status || 'INITIATED').toUpperCase();
+            if (pill) {
+                pill.textContent = upper;
+                pill.className = 'youpi-status-pill';
+                if (['RECONCILED', 'SUCCESS', 'OBSERVED_SUCCESS'].includes(upper)) pill.classList.add('ok');
+                else if (['MANUAL_REVIEW', 'PROCESSING', 'QUEUED', 'ACTIVE'].includes(upper)) pill.classList.add('warn');
+                else if (['FAILED', 'EXPIRED', 'CANCELLED'].includes(upper)) pill.classList.add('err');
+            }
+            if (msgEl && message) msgEl.textContent = message;
+        }
+
+        function _stopYoupiPolling() {
+            if (_youpiSession.pollTimer) {
+                clearInterval(_youpiSession.pollTimer);
+                _youpiSession.pollTimer = null;
+            }
+        }
+
+        async function startYoupiCheckout({ orderId, amount, description, mode }) {
+            const baseUrl = (YOUPI_PG_CONFIG.gatewayUrl || '').trim().replace(/\/+$/, '');
+            const activeUpi = _liveSellerUpi || UPI_ID_DEFAULT;
+
+            if (!YOUPI_PG_CONFIG.enabled || !baseUrl) {
+                showToast('YouPI-PG gateway URL not set yet — use the instant UPI QR above!');
+                alert(
+                    'YouPI-PG is integrated and ready!\n\n' +
+                    'To activate the hosted YouPI-PG checkout:\n' +
+                    '1. Deploy YouPI-PG (e.g. Render using render.yaml).\n' +
+                    '2. Add your UPI ID (' + activeUpi + ') inside YouPI-PG.\n' +
+                    '3. Paste the deployed URL into YOUPI_PG_CONFIG.gatewayUrl in js/app.js.\n\n' +
+                    'Until then, customers can pay directly using the built-in UPI QR code & app buttons.'
+                );
+                return;
+            }
+
+            // If universal youpi.js embed is loaded, use it directly
+            if (window.Youpi && typeof window.Youpi.pay === 'function') {
+                window.Youpi.pay({
+                    order_id: orderId,
+                    amount: Number(amount),
+                    currency: YOUPI_PG_CONFIG.currency,
+                    name: _liveSellerName || 'CODIV OS',
+                    description: description || ('Order Payment ' + orderId),
+                    handler: function (resp) {
+                        _handleYoupiOutcome({ status: resp.status || 'MANUAL_REVIEW', utr: resp.utr || '', paymentId: resp.paymentId || '' }, mode, amount, orderId);
+                    },
+                    onClose: function () { _stopYoupiPolling(); }
+                });
+                return;
+            }
+
+            // Otherwise use YouPI-PG public REST API: POST /api/v1/payments
+            const modal = document.getElementById('youpiCheckoutModal');
+            const frame = document.getElementById('youpiCheckoutFrame');
+            const amtEl = document.getElementById('youpiModalAmount');
+            const oidEl = document.getElementById('youpiModalOrderId');
+            const upiEl = document.getElementById('youpiReceiverUpi');
+            const tabLink = document.getElementById('youpiOpenTabLink');
+
+            if (amtEl) amtEl.textContent = '₹' + Number(amount).toLocaleString('en-IN');
+            if (oidEl) oidEl.textContent = orderId;
+            if (upiEl) upiEl.textContent = activeUpi;
+            if (frame) frame.src = 'about:blank';
+            if (modal) { modal.classList.add('active'); modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+            _setYoupiStatus('INITIATED', 'Creating secure YouPI-PG payment session...');
+
+            try {
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'Idempotency-Key': 'codiv_' + orderId + '_' + Number(amount)
+                };
+                if (YOUPI_PG_CONFIG.merchantId) {
+                    headers['X-Merchant-Id'] = YOUPI_PG_CONFIG.merchantId;
+                }
+                const payload = {
+                    orderId: orderId,
+                    amount: Number(amount).toFixed(2),
+                    currency: YOUPI_PG_CONFIG.currency,
+                    customer: {
+                        name: (currentUser && currentUser.displayName) || (_pendingOrderData && _pendingOrderData.name) || 'CODIV Customer',
+                        email: (currentUser && currentUser.email) || (_pendingOrderData && _pendingOrderData.email) || ''
+                    },
+                    description: description || ('CODIV Order ' + orderId),
+                    returnUrl: window.location.origin + window.location.pathname + '?youpi_order=' + encodeURIComponent(orderId),
+                    metadata: { source: 'codiv-site', mode: mode || 'order', upiId: activeUpi }
+                };
+
+                const res = await fetch(baseUrl + '/api/v1/payments', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.checkoutUrl) {
+                    throw new Error(data.error || data.message || ('Gateway returned HTTP ' + res.status));
+                }
+
+                _youpiSession = { paymentId: data.paymentId, orderId, mode, amount, pollTimer: null };
+                if (frame) frame.src = data.checkoutUrl;
+                if (tabLink) tabLink.href = data.checkoutUrl;
+                _setYoupiStatus(data.status || 'ACTIVE', 'Complete your UPI payment in the checkout window above. Status updates automatically.');
+
+                // Poll GET /api/v1/payments/:id for live status updates
+                _stopYoupiPolling();
+                _youpiSession.pollTimer = setInterval(async () => {
+                    if (!_youpiSession.paymentId) return;
+                    try {
+                        const sRes = await fetch(baseUrl + '/api/v1/payments/' + encodeURIComponent(_youpiSession.paymentId));
+                        if (!sRes.ok) return;
+                        const sData = await sRes.json();
+                        const st = String(sData.status || '').toUpperCase();
+                        _setYoupiStatus(st,
+                            st === 'MANUAL_REVIEW' ? 'UTR submitted! Awaiting admin bank verification.' :
+                            st === 'OBSERVED_SUCCESS' ? 'Payment alert observed! Admin will reconcile with bank statement.' :
+                            st === 'RECONCILED' ? 'Payment reconciled! Recording confirmation...' :
+                            st === 'SUCCESS' ? 'Payment session completed!' :
+                            ['FAILED', 'EXPIRED', 'CANCELLED'].includes(st) ? 'Session ended (' + st + '). You can retry or use the direct UPI QR.' :
+                            'Awaiting UPI payment confirmation...'
+                        );
+                        if (['MANUAL_REVIEW', 'OBSERVED_SUCCESS', 'RECONCILED', 'SUCCESS'].includes(st)) {
+                            _stopYoupiPolling();
+                            _handleYoupiOutcome(sData, mode, amount, orderId);
+                        } else if (['FAILED', 'EXPIRED', 'CANCELLED'].includes(st)) {
+                            _stopYoupiPolling();
+                        }
+                    } catch (_) { /* keep polling */ }
+                }, YOUPI_PG_CONFIG.pollIntervalMs || 3500);
+            } catch (err) {
+                console.error('[YouPI-PG] Session error:', err);
+                _setYoupiStatus('FAILED', 'Could not connect to YouPI-PG (' + err.message + '). Please use the instant UPI QR & app buttons.');
+            }
+        }
+
+        async function _handleYoupiOutcome(info, mode, amount, orderId) {
+            const st = String(info.status || 'MANUAL_REVIEW').toUpperCase();
+            if (mode === 'token' && _pendingOrderData) {
+                _pendingOrderData.paymentGateway = 'YouPI-PG';
+                _pendingOrderData.youpiPaymentId = info.paymentId || _youpiSession.paymentId || '';
+                _pendingOrderData.youpiStatus = st;
+                _pendingOrderData.youpiUtr = info.utr || '';
+                _selectedTokenAmount = _selectedTokenAmount || Number(amount) || 99;
+                closeYoupiCheckoutModal(false);
+                await confirmTokenPayment();
+                return;
+            }
+            if (mode === 'balance' && currentOrderRefPath) {
+                try {
+                    await db.ref(currentOrderRefPath).update({
+                        paymentGateway: 'YouPI-PG',
+                        youpiPaymentId: info.paymentId || _youpiSession.paymentId || '',
+                        youpiStatus: st,
+                        youpiUtr: info.utr || '',
+                        paymentStatus: 'PendingVerification',
+                        paidAt: new Date().toISOString()
+                    });
+                } catch (err) {
+                    console.error('[YouPI-PG] Firebase update failed:', err);
+                }
+                closeYoupiCheckoutModal(false);
+                showToast('Payment submitted via YouPI-PG (' + st + ') — awaiting bank verification.');
+            }
+        }
+
+        async function closeYoupiCheckoutModal(cancelSession) {
+            _stopYoupiPolling();
+            const baseUrl = (YOUPI_PG_CONFIG.gatewayUrl || '').trim().replace(/\/+$/, '');
+            if (cancelSession && _youpiSession.paymentId && baseUrl) {
+                try {
+                    await fetch(baseUrl + '/api/v1/checkout/' + encodeURIComponent(_youpiSession.paymentId) + '/cancel', { method: 'POST' });
+                } catch (_) { /* ignore */ }
+            }
+            _youpiSession = { paymentId: null, orderId: null, mode: null, pollTimer: null, amount: 0 };
+            const modal = document.getElementById('youpiCheckoutModal');
+            const frame = document.getElementById('youpiCheckoutFrame');
+            if (frame) frame.src = 'about:blank';
+            if (modal) { modal.classList.remove('active'); modal.style.display = ''; document.body.style.overflow = ''; }
+        }
+
+        function openYoupiTokenCheckout() {
+            if (!_pendingOrderData) { alert('Order data missing. Please submit the order form first.'); return; }
+            const amt = _selectedTokenAmount || 99;
+            startYoupiCheckout({
+                orderId: 'TOKEN-' + (_pendingOrderData.tempId || Date.now().toString(36).toUpperCase()),
+                amount: amt,
+                description: 'CODIV Priority Token Deposit — ' + (_pendingOrderData.category || 'Order'),
+                mode: 'token'
+            });
+        }
+
+        function openYoupiBalanceCheckout() {
+            const oid = window._activeOrderId || 'ORDER';
+            const amt = window._activeAmount || 5000;
+            startYoupiCheckout({
+                orderId: oid,
+                amount: amt,
+                description: 'CODIV Project Balance — ' + oid,
+                mode: 'balance'
+            });
+        }
+
+        window.openYoupiTokenCheckout = openYoupiTokenCheckout;
+        window.openYoupiBalanceCheckout = openYoupiBalanceCheckout;
+        window.closeYoupiCheckoutModal = closeYoupiCheckoutModal;
+
+        /* ── EMAILJS & FREE CLIENT EMAIL WEBHOOK CONFIG ── */
+        const EMAILJS_PUBLIC_KEY = '-yN-RlrCnX8qkSePh';
         const EMAILJS_SERVICE_ID = 'service_lwa93f7';
         const EMAILJS_ADMIN_TEMPLATE_ID = 'template_gkeepwp';
-        const EMAILJS_CLIENT_TEMPLATE_ID = 'YOUR_CLIENT_TEMPLATE_ID'; // Paste after creating client template in EmailJS
+        const EMAILJS_CLIENT_TEMPLATE_ID = 'YOUR_CLIENT_TEMPLATE_ID'; // Optional if you free up an EmailJS slot
+        // Free unlimited client HTML emails via Google Apps Script (see email-templates/google-apps-script.gs)
+        const CLIENT_EMAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwnANq_OXpLDpumdcklfKxInJog6hGOGKQeMvWj5Iwm-f_bTFWWN0ut48-LqEHqQ8n1jQ/exec';
         const ADMIN_ALERT_EMAIL = 'nivaaroma@gmail.com';
         const SITE_URL = 'https://codiv.codiv.workers.dev/';
 
@@ -112,9 +337,10 @@
             emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
         }
 
-        async function sendOrderNotifications(order) {
+        async function sendOrderNotifications(order, options) {
+            const opts = Object.assign({ sendAdmin: true, sendClient: true }, options || {});
             if (typeof emailjs === 'undefined') return;
-            if (!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith('YOUR_')) {
+            if (opts.sendAdmin && (!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith('YOUR_'))) {
                 console.warn('[EmailJS] Public key not set yet. Update EMAILJS_PUBLIC_KEY in js/app.js.');
                 return;
             }
@@ -125,8 +351,12 @@
                 ? new Date(order.submittedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
                 : new Date().toLocaleString('en-IN');
 
+            const tokenLabel = order.tokenAmount
+                ? '₹' + Number(order.tokenAmount).toLocaleString('en-IN') + ' (Pending Verification)'
+                : 'Pending (Order Submitted)';
+
             const commonParams = {
-                order_id: order.orderId || 'N/A',
+                order_id: order.orderId || ('DRAFT-' + (order.tempId || Date.now().toString(36).toUpperCase())),
                 client_name: order.name || 'Customer',
                 client_email: order.email || '',
                 to_email: ADMIN_ALERT_EMAIL,
@@ -134,7 +364,7 @@
                 package_tier: order.package || 'Starter',
                 addons: addonsText,
                 estimated_budget: '₹' + Number(order.budget || 0).toLocaleString('en-IN'),
-                token_amount: '₹' + Number(order.tokenAmount || 99).toLocaleString('en-IN'),
+                token_amount: tokenLabel,
                 discount_amount: '₹' + Number(order.discountAmount || 0).toLocaleString('en-IN'),
                 coupon_code: order.couponApplied || 'None',
                 description: order.description || 'No details provided.',
@@ -143,25 +373,45 @@
                 admin_url: SITE_URL + 'admin.html'
             };
 
-            // 1. Send Admin Alert Email
-            if (EMAILJS_ADMIN_TEMPLATE_ID && !EMAILJS_ADMIN_TEMPLATE_ID.startsWith('YOUR_')) {
+            // 1. Send Admin Alert Email (runs on Submit AND when token is confirmed)
+            if (opts.sendAdmin && EMAILJS_ADMIN_TEMPLATE_ID && !EMAILJS_ADMIN_TEMPLATE_ID.startsWith('YOUR_')) {
                 try {
-                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_ADMIN_TEMPLATE_ID, commonParams);
+                    const res = await emailjs.send(
+                        EMAILJS_SERVICE_ID,
+                        EMAILJS_ADMIN_TEMPLATE_ID,
+                        commonParams,
+                        { publicKey: EMAILJS_PUBLIC_KEY }
+                    );
+                    console.log('[EmailJS] Admin alert sent:', res.status, res.text);
                 } catch (err) {
-                    console.error('[EmailJS] Admin alert failed:', err);
+                    console.error('[EmailJS] Admin alert failed:', err && (err.text || err.message || err));
+                    showToast('Admin alert email failed: ' + (err && (err.text || err.message) || 'check console'));
                 }
             }
 
-            // 2. Send Client Confirmation Email
-            if (EMAILJS_CLIENT_TEMPLATE_ID && !EMAILJS_CLIENT_TEMPLATE_ID.startsWith('YOUR_') && order.email) {
-                try {
-                    const clientParams = Object.assign({}, commonParams, {
-                        to_email: order.email,
-                        to_name: order.name || 'Valued Client'
-                    });
-                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CLIENT_TEMPLATE_ID, clientParams);
-                } catch (err) {
-                    console.error('[EmailJS] Client confirmation failed:', err);
+            // 2. Send Client Confirmation Email (Google Apps Script free webhook first, EmailJS fallback)
+            if (opts.sendClient && order.email) {
+                const clientParams = Object.assign({}, commonParams, {
+                    to_email: order.email,
+                    to_name: order.name || 'Valued Client'
+                });
+                if (CLIENT_EMAIL_WEBHOOK_URL && !CLIENT_EMAIL_WEBHOOK_URL.startsWith('YOUR_')) {
+                    try {
+                        await fetch(CLIENT_EMAIL_WEBHOOK_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(clientParams)
+                        });
+                    } catch (err) {
+                        console.error('[ClientEmailWebhook] Client confirmation failed:', err);
+                    }
+                } else if (EMAILJS_CLIENT_TEMPLATE_ID && !EMAILJS_CLIENT_TEMPLATE_ID.startsWith('YOUR_')) {
+                    try {
+                        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CLIENT_TEMPLATE_ID, clientParams);
+                    } catch (err) {
+                        console.error('[EmailJS] Client confirmation failed:', err);
+                    }
                 }
             }
         }
@@ -389,6 +639,8 @@
                 tokenAmount: null, websiteUrl: null, previewUrl: null,
                 tempId: Date.now().toString(36)
             };
+            // Immediately alert admin as soon as client hits Submit Order
+            sendOrderNotifications(data, { sendAdmin: true, sendClient: false });
             btn.disabled = false; btn.innerHTML = 'Submit Order & Lock Queue';
             openTokenModal(data);
         });
@@ -468,7 +720,7 @@
                 finalData.tokenStatus = 'PendingConfirmation';
                 finalData.tokenPaidAt = new Date().toISOString();
                 await newRef.set(finalData);
-                sendOrderNotifications(finalData); // Non-blocking EmailJS admin alert + client confirmation
+                sendOrderNotifications(finalData, { sendAdmin: true, sendClient: true }); // Token confirmation + client email
                 closeTokenModal();
                 showMsg('formMsg', `Order confirmed! Token pending verification.<div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span>ID: <strong style="font-family:var(--font-mono);color:var(--accent);">${newRef.key}</strong></span><button type="button" class="btn-id-action btn-copy-id" onclick="copyOrderId('${newRef.key}', this)" style="padding:2px 8px;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy ID</span></button><button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:0.75rem;" onclick="trackById('${newRef.key}')">Track</button></div>`, 'success');
                 document.getElementById('orderForm').reset();
