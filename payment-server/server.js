@@ -567,14 +567,14 @@ const server = http.createServer(async (req, res) => {
         return res.end(renderAdminHtml());
     }
 
-    // Public Legal Center Document Registry (drafts remain published: false until owner approval)
+    // Public Legal Center Document Registry
     if (req.method === 'GET' && pathname === '/api/v1/legal/documents') {
         return sendJson(req, res, 200, {
             documents: [
-                { id: 'terms', type: 'terms_and_conditions', version: TERMS_VERSION, path: '/terms.html', effectiveDate: null, published: false },
-                { id: 'privacy', type: 'privacy_policy', version: TERMS_VERSION, path: '/privacy.html', effectiveDate: null, published: false },
-                { id: 'refund', type: 'refund_and_cancellation', version: TERMS_VERSION, path: '/refund-policy.html', effectiveDate: null, published: false },
-                { id: 'cookie', type: 'cookie_policy', version: TERMS_VERSION, path: '/cookie-policy.html', effectiveDate: null, published: false }
+                { id: 'terms', type: 'terms_and_conditions', version: TERMS_VERSION, path: '/terms.html', effectiveDate: '2026-12-26', published: true },
+                { id: 'privacy', type: 'privacy_policy', version: TERMS_VERSION, path: '/privacy.html', effectiveDate: '2026-12-26', published: true },
+                { id: 'refund', type: 'refund_and_cancellation', version: TERMS_VERSION, path: '/refund-policy.html', effectiveDate: '2026-12-26', published: true },
+                { id: 'cookie', type: 'cookie_policy', version: TERMS_VERSION, path: '/cookie-policy.html', effectiveDate: '2026-12-26', published: true }
             ]
         });
     }
